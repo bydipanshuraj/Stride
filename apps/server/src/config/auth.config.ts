@@ -1,7 +1,12 @@
 import passport from "passport";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import { findOrCreateOAuthUser } from "../services/auth.service";
-import { Strategy as GitHubStrategy } from "passport-github2";
+import {
+  Strategy as GitHubStrategy,
+  type Profile as GitHubProfile,
+} from "passport-github2";
+
+import type { VerifyCallback } from "passport-oauth2";
 import { prisma } from "@stride/database";
 import "dotenv/config";
 
@@ -60,7 +65,12 @@ passport.use(
       callbackURL: requiredEnv("GITHUB_CALLBACK_URL"),
       scope: ["user:email"],
     },
-    async (_accessToken, _refreshToken, profile, done) => {
+    async (
+      _accessToken: string,
+      _refreshToken: string,
+      profile: GitHubProfile,
+      done: VerifyCallback,
+    ) => {
       try {
         const user = await findOrCreateOAuthUser({
           provider: "GITHUB",
@@ -69,6 +79,7 @@ passport.use(
           name: profile.displayName || profile.username || "GitHub User",
           imageUrl: profile.photos?.[0]?.value ?? null,
         });
+    
         done(null, user);
       } catch (error) {
         done(error as Error);

@@ -1,4 +1,4 @@
-import { Issue } from "../../components/issue/issue.types";
+import type { Issue } from "@/types/issue";
 
 
 export async function getProjectIssue(projectId: string):Promise<Issue[]> {

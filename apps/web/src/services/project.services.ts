@@ -1,5 +1,5 @@
 import { CreateProjectUpdateInput, ProjectUpdate } from "@/types/project-update";
-import { Project } from "../../components/projects/projects-context";
+import type { Project } from "@/types/project";
 
 export async function getProjectById(projectId: string): Promise<Project> {
   const response = await fetch(
@@ -128,4 +128,25 @@ export async function getLatestProjectUpdate(
   }
 
   return result.latestUpdate;
+}
+
+
+export async function getWorkspaceProjects(
+  slug: string,
+): Promise<Project[]> {
+  const response = await fetch(
+    `${process.env.NEXT_PUBLIC_API_URL}/projects/workspace/${encodeURIComponent(slug)}/projects`,
+    {
+      method: "GET",
+      credentials: "include",
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch workspace projects");
+  }
+
+  const data = await response.json();
+
+  return data.projects;
 }

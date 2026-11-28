@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { QueryProvider } from "../../components/providers/query-providers";
+import { QueryProvider } from "@/components/providers/query-providers";
 import "./globals.css";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
@@ -27,9 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body>
         <QueryProvider>
-          <TooltipProvider>
-            {children}
-          </TooltipProvider>
+          <TooltipProvider>{children}</TooltipProvider>
         </QueryProvider>
       </body>
     </html>

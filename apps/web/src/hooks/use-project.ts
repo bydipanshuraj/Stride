@@ -1,4 +1,4 @@
-import { addProjectMembers, createProjectUpdate, getAvailableProjectMembers, getLatestProjectUpdate, getProjectById, getProjectUpdates } from "@/services/project.services";
+import { addProjectMembers, createProjectUpdate, getAvailableProjectMembers, getLatestProjectUpdate, getProjectById, getProjectUpdates, getWorkspaceProjects } from "@/services/project.services";
 import { CreateProjectUpdateInput } from "@/types/project-update";
 import { QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -17,7 +17,7 @@ export function useProject(projectId: string) {
 
 export function useAvilableProjectMembers(projectId: string) {
   return useQuery({
-    queryKey: ["avilable-project-members", projectId],
+    queryKey: ["available-project-members", projectId],
     queryFn: () => getAvailableProjectMembers(projectId),
     enabled: Boolean(projectId)
   })
@@ -92,4 +92,13 @@ export function useCreateProjectUpdate(projectId: string) {
       }
     }
   )
+}
+
+
+export function useProjects(slug: string) {
+  return useQuery({
+    queryKey: ["workspace-projects", slug],
+    queryFn: () => getWorkspaceProjects(slug),
+    enabled: Boolean(slug),
+  });
 }
