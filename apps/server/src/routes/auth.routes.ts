@@ -13,7 +13,7 @@ router.get(
 router.get(
   "/google/callback",
   passport.authenticate("google", {
-    failureRedirect: `${frontendUrl}/login?error=oauth_failed`,
+    failureRedirect: `${frontendUrl}/signup?error=oauth_failed`,
   }),
   (_req, res) => {
     res.redirect(`${frontendUrl}/dashboard`);
@@ -28,7 +28,7 @@ router.get(
 router.get(
   "/github/callback",
   passport.authenticate("github", {
-    failureRedirect: `${frontendUrl}/login?error=oauth_failed`,
+    failureRedirect: `${frontendUrl}/signup?error=oauth_failed`,
   }),
 
   (_req, res) => {

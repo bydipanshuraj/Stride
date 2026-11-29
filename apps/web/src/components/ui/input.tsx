@@ -6,7 +6,7 @@ function Input({
   type,
   ...props
 }: React.ComponentProps<"input">) {
-  return (
+  return ( 
     <input
       type={type}
       data-slot="input"

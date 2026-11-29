@@ -1,5 +1,5 @@
+import { Project } from "@/types/project";
 import { CreateProjectUpdateInput, ProjectUpdate } from "@/types/project-update";
-import type { Project } from "@/types/project";
 
 export async function getProjectById(projectId: string): Promise<Project> {
   const response = await fetch(
