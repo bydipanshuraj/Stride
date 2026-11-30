@@ -38,6 +38,7 @@
     --color-primary-foreground: var(--primary-foreground);
     --color-primary: var(--primary);
     --color-popover-foreground: var(--popover-foreground);
+    --color-popover-accent: var(--popover-accent);
     --color-popover: var(--popover);
     --color-dialog: var(--dialog);
     --color-card-foreground: var(--card-foreground);
@@ -100,7 +101,8 @@
     --card: #151517;
     --card-foreground: var(--foreground);
 
-    --popover: #19191c;
+    --popover: #212122;
+    --popover-accent: #323234;
     --popover-foreground: var(--foreground);
 
     /* Brand */

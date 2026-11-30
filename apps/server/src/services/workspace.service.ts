@@ -1,4 +1,5 @@
   import { prisma } from "@stride/database";
+import { getLogoSignedUrl } from "./r2.service";
   
   interface createWorkspaceProps {
     name: string;
@@ -62,8 +63,18 @@
         createdAt: "asc",
       },
     });
+    
   
-    return workspaces;
+    const workspacesWithLogos = await Promise.all(
+        workspaces.map(async (workspace) => ({
+          ...workspace,
+          logoUrl: workspace.logoUrl
+            ? await getLogoSignedUrl(workspace.logoUrl)
+            : null,
+        }))
+      );
+    
+      return workspacesWithLogos;
   }
   
   export async function getWorkspaceBySlug(slug: string, userId: string) {

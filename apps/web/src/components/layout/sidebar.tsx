@@ -198,10 +198,10 @@ function SidebarSection({
 }) {
   return (
     <details open className="sidebar-collapse group/section shrink-0">
-      <summary className="flex h-7 cursor-pointer list-none select-none items-center gap-1 rounded-md px-2 text-xs font-medium text-muted-foreground transition-colors hover:text-sidebar-foreground [&::-webkit-details-marker]:hidden hover:bg-sidebar-accent/60">
+      <summary className="flex h-8 cursor-pointer list-none select-none items-center gap-1 rounded-md px-2 text-[15px] text-muted-foreground transition-colors hover:text-sidebar-foreground hover:bg-sidebar-accent/60 [&::-webkit-details-marker]:hidden">
         <span>{title}</span>
-
-        <RiArrowRightSLine className="size-3.5 shrink-0 transition-transform duration-150 group-open/section:rotate-90 motion-reduce:transition-none" />
+      
+        <RiArrowRightSLine className="size-4 shrink-0 transition-transform duration-150 group-open/section:rotate-90 motion-reduce:transition-none" />
       </summary>
 
       <nav aria-label={title} className="mt-1 flex flex-col gap-0.5">
@@ -215,8 +215,8 @@ function SidebarSection({
 function SidebarTeamItem({ team }: { team: SidebarTeam }) {
   return (
     <details className="sidebar-collapse group/team">
-      <summary className="flex h-8 cursor-pointer list-none select-none items-center gap-2 rounded-md px-2 text-[13px] text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent/60 hover:text-sidebar-foreground [&::-webkit-details-marker]:hidden">
-        <RiArrowRightSLine className="size-3.5 shrink-0 text-muted-foreground transition-transform duration-150 group-open/team:rotate-90 motion-reduce:transition-none" />
+      <summary className="flex h-8 cursor-pointer list-none select-none items-center gap-2 rounded-md px-2 text-[15px] text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent/60 hover:text-sidebar-foreground [&::-webkit-details-marker]:hidden">
+        <RiArrowRightSLine className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-open/team:rotate-90 motion-reduce:transition-none" />
 
         <span
           className={cn(
