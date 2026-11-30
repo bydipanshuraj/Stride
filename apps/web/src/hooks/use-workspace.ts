@@ -1,5 +1,5 @@
-import { getUserWorkspaces, getWorkspaceBySlug } from "@/services/workspace";
-import { useQuery } from "@tanstack/react-query";
+import { createUserWorkspace, getUserWorkspaces, getWorkspaceBySlug } from "@/services/workspace";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 export function useWorkspace(slug: string) {
   return useQuery({
@@ -14,4 +14,18 @@ export function useWorkspaces() {
     queryKey: ["workspaces"],
     queryFn: getUserWorkspaces,
   });
+}
+
+export function useCreateWorkspace() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: createUserWorkspace,
+
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey:["workspace"]
+      })
+    }
+  })
 }

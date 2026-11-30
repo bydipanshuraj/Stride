@@ -10,3 +10,9 @@ export type Workspace = {
     role: WorkspaceRole;
   }[];
 };
+
+
+export type CreateWorkspaceInput = {
+  name: string;
+  slug: string;
+};
