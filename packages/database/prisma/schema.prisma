@@ -72,6 +72,11 @@ enum ProjectHealth {
   OFF_TRACK
 }
 
+enum TeamRole{
+ADMIN
+MEMBER
+}
+
 model User {
   id        String   @id @default(cuid())
   name      String
@@ -85,7 +90,8 @@ model User {
   projectMemberships       ProjectMember[]
   sentWorkspaceInvitations WorkspaceInvitation[]
   ledProjects              Project[]             @relation("ProjectLead")
-  projectUpdates ProjectUpdate[]
+  projectUpdates           ProjectUpdate[]
+  teamMemberships TeamMember[]
 
   assignedIssues Issue[] @relation("IssueAssignee")
   createdIssues  Issue[] @relation("IssueCreator")
@@ -119,7 +125,7 @@ model Project {
   priority    ProjectPriority @default(MEDIUM)
   leadId      String?
   issues      Issue[]
-  updates ProjectUpdate[]
+  updates     ProjectUpdate[]
 
   lead User? @relation("ProjectLead", fields: [leadId], references: [id], onDelete: SetNull)
 
@@ -133,24 +139,20 @@ model Project {
 }
 
 model ProjectUpdate {
-  id      String @id @default(cuid())
+  id      String        @id @default(cuid())
   content String
-  health ProjectHealth
-  
+  health  ProjectHealth
+
   projectId String
-  project Project @relation(fields: [projectId] , references: [id] , onDelete: Cascade)
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
   authorId String
-  author User @relation(fields: [authorId] , references: [id])
+  author   User   @relation(fields: [authorId], references: [id])
 
-  createdAt DateTime      @default(now())
-    updatedAt DateTime      @updatedAt
-  
-    @@index([projectId, createdAt])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  
-  
-  
+  @@index([projectId, createdAt])
 }
 
 model Issue {
@@ -202,6 +204,7 @@ model Workspace {
   members     WorkspaceMember[]
   projects    Project[]
   invitations WorkspaceInvitation[]
+  teams       Team[]
 }
 
 model WorkspaceMember {
@@ -232,4 +235,37 @@ model WorkspaceInvitation {
 
   @@index([workspaceId, email])
   @@index([email, status])
+}
+
+model Team {
+  id          String   @id @default(cuid())
+  name        String
+  identifier  String
+  workspaceId String
+  icon        String?
+  color       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  member TeamMember[]
+  
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, identifier])
+}
+
+model TeamMember {
+
+  id String @id @default(cuid())
+  teamId String
+  userId String
+  createdAt DateTime @default(now())
+
+  team Team @relation(fields: [teamId], references: [id] , onDelete: Cascade)
+  user User @relation(fields: [userId] , references: [id] , onDelete: Cascade)
+  role TeamRole @default(MEMBER)
+
+  @@unique([teamId, userId])
+  
+  
 }

@@ -2,24 +2,20 @@ import { Suspense, type ReactNode } from "react";
 
 import { WorkspaceSwitcher } from "./workspace-switcher";
 import { SidebarItem } from "./sidebar-item";
-import { Button } from "../ui/button";
-import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { cn } from "@/lib/utils";
 
 import {
   RiInbox2Line,
-  RiSearchLine,
   RiCheckboxCircleLine,
   RiStackLine,
   RiCircleLine,
   RiTeamLine,
   RiGroupLine,
-  RiSettings3Line,
   RiQuestionLine,
   RiArrowRightSLine,
-  RiExpandUpDownLine,
   RiAddLine,
 } from "react-icons/ri";
+import { SidebarProfile } from "./sidebar-profile";
 
 type SidebarTeam = {
   id: string;
@@ -57,7 +53,7 @@ function teamColor(id: string) {
   return TEAM_COLORS[Math.abs(hash) % TEAM_COLORS.length];
 }
 
-export function Sidebar({ teams = [], counts, user }: SidebarProps) {
+export function Sidebar({ teams = [], counts}: SidebarProps) {
   return (
     <Suspense
       fallback={
@@ -140,11 +136,7 @@ export function Sidebar({ teams = [], counts, user }: SidebarProps) {
         </div>
 
         <div className="flex shrink-0 flex-col gap-0.5 pt-3">
-          <SidebarItem
-            icon={<RiSettings3Line />}
-            label="Settings"
-            href="/settings"
-          />
+          
 
           <SidebarItem
             icon={<RiQuestionLine />}
@@ -152,42 +144,12 @@ export function Sidebar({ teams = [], counts, user }: SidebarProps) {
             href="/support"
           />
 
-          <div className="mt-2 border-t border-sidebar-border pt-2">
-            <Button
-              type="button"
-              variant="ghost"
-              className="h-12 w-full justify-start gap-2.5 px-2"
-            >
-              <Avatar className="size-8">
-                <AvatarImage
-                  src={user?.image ?? undefined}
-                  alt={user?.name ?? "User"}
-                />
-
-                <AvatarFallback className="bg-muted text-xs">
-                  {user?.name?.charAt(0).toUpperCase() || "U"}
-                </AvatarFallback>
-              </Avatar>
-
-              <div className="flex min-w-0 flex-1 flex-col gap-0.5 text-left">
-                <span className="truncate text-xs font-medium text-sidebar-foreground">
-                  {user?.name ?? "Your profile"}
-                </span>
-
-                <span className="truncate text-[11px] text-muted-foreground">
-                  {user?.email ?? "My account"}
-                </span>
-              </div>
-
-              <RiExpandUpDownLine className="size-4 shrink-0 text-muted-foreground" />
-            </Button>
-          </div>
+          <SidebarProfile/>
         </div>
       </aside>
     </Suspense>
   );
 }
-
 
 function SidebarSection({
   title,
@@ -200,7 +162,7 @@ function SidebarSection({
     <details open className="sidebar-collapse group/section shrink-0">
       <summary className="flex h-8 cursor-pointer list-none select-none items-center gap-1 rounded-md px-2 text-[15px] text-muted-foreground transition-colors hover:text-sidebar-foreground hover:bg-sidebar-accent/60 [&::-webkit-details-marker]:hidden">
         <span>{title}</span>
-      
+
         <RiArrowRightSLine className="size-4 shrink-0 transition-transform duration-150 group-open/section:rotate-90 motion-reduce:transition-none" />
       </summary>
 
@@ -210,7 +172,6 @@ function SidebarSection({
     </details>
   );
 }
-
 
 function SidebarTeamItem({ team }: { team: SidebarTeam }) {
   return (

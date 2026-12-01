@@ -32,12 +32,15 @@ import {
   RiCheckLine,
   RiLogoutBoxRLine,
 } from "react-icons/ri";
+import { useLogout, useUser } from "@/hooks/use-user";
 
 export function WorkspaceSwitcher() {
   const { workspaceSlug } = useParams<{ workspaceSlug: string }>();
 
   const { data: workspace, isLoading } = useWorkspace(workspaceSlug);
   const { data: workspaces } = useWorkspaces();
+  const { data: user } = useUser();
+  const logout = useLogout();
 
   const [createWorkspaceOpen, setCreateWorkspaceOpen] = useState(false);
 
@@ -99,7 +102,7 @@ export function WorkspaceSwitcher() {
 
             <DropdownMenuSubContent className="w-56">
               <DropdownMenuLabel>
-                My account
+                {user?.email ?? "My account"}
               </DropdownMenuLabel>
 
               <DropdownMenuSeparator />
@@ -139,9 +142,10 @@ export function WorkspaceSwitcher() {
             </DropdownMenuSubContent>
           </DropdownMenuSub>
 
-          <DropdownMenuItem>
+          <DropdownMenuItem disabled={logout.isPending}
+            onSelect={() => logout.mutate()}>
             <RiLogoutBoxRLine />
-            Log out
+            {logout.isPending ? "Logging out..." : "Log out"}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

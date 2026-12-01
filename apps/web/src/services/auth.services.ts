@@ -20,3 +20,17 @@ export async function getCurrentUser(): Promise<User | null> {
 
   return data.user;
 }
+
+export async function logoutUser(): Promise<void> {
+  const response = await fetch(
+    `${process.env.NEXT_PUBLIC_API_URL}/auth/logout`,
+    {
+      method: "POST",
+      credentials: "include",
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error("Failed to log out");
+  }
+}
