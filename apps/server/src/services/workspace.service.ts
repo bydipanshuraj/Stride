@@ -38,7 +38,7 @@ export async function createWorkspace(input: createWorkspaceProps) {
       },
     });
 
-    await tx.team.create({
+    const team = await tx.team.create({
       data: {
         name: workspace.name,
         identifier: normalizedSlug

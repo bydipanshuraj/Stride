@@ -8,6 +8,7 @@ import authRouter from "./routes/auth.routes";
 import workspacerouter from "./routes/workspace.routes";
 import projectRouter from "./routes/project.routes";
 import issueRouter from "./routes/issue.routes";
+import teamRouter from "./routes/team.routes";
 
 const app = express();
 
@@ -44,7 +45,7 @@ app.use(
 app.use(passport.initialize());
 app.use(passport.session());
 
-app.use("/auth", authRouter);
+
 
 app.get("/health", (_req, res) => {
   res.status(200).json({
@@ -54,8 +55,10 @@ app.get("/health", (_req, res) => {
 });
 
 app.use("/workspaces", workspacerouter);
+app.use("/workspaces", teamRouter);
 app.use("/projects", projectRouter);
 app.use("/projects", issueRouter);
+app.use("/auth", authRouter);
 
 app.get("/health/db", async (_req, res) => {
   try {
