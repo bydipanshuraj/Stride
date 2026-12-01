@@ -21,7 +21,7 @@ export async function createTeam(
     throw new Error("Not the workspace member");
   }
 
-  const team = await prisma.$transaction(async (tx) => {
+  return await prisma.$transaction(async (tx) => {
     const newTeam = await tx.team.create({
       data: {
         name: name.trim(),
@@ -31,6 +31,7 @@ export async function createTeam(
         color,
       },
     });
+  
     await tx.teamMember.create({
       data: {
         teamId: newTeam.id,
@@ -38,10 +39,9 @@ export async function createTeam(
         role: "ADMIN",
       },
     });
+  
     return newTeam;
   });
-
-  return team;
 }
 
 export async function getWorkspaceTeams(workspaceId: string, userId: string) {
@@ -624,10 +624,7 @@ export async function removeTeamMembers(
         },
       });
       
-      if (existingMemberships.length !== uniqueUserIds.length) {
-        throw new Error("Some users are not members of the team");
-      }
-
+      
       const selectedAdminCount = existingMemberships.filter(
         (member) => member.role === "ADMIN",
       ).length;
