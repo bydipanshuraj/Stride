@@ -133,12 +133,9 @@ export function useDeleteTeam(workspaceId: string) {
   });
 }
 
-export function useAddTeamMembers(
-  workspaceId: string,
-) {
+export function useAddTeamMembers(workspaceId: string) {
   const queryClient = useQueryClient();
 
-  
   return useMutation({
     mutationFn: ({
       teamId,
@@ -146,13 +143,13 @@ export function useAddTeamMembers(
     }: {
       teamId: string;
       targetedUserIds: string[];
-      }) => addTeamMembers(workspaceId, teamId, targetedUserIds),
+    }) => addTeamMembers(workspaceId, teamId, targetedUserIds),
 
     onSuccess: () => {
       return queryClient.invalidateQueries({
-        queryKey:["teams",workspaceId]
-      })
-    }
+        queryKey: ["teams", workspaceId],
+      });
+    },
   });
 }
 
@@ -176,7 +173,6 @@ export function useRemoveTeamMembers(workspaceId: string) {
   });
 }
 
-
 export function useUpdateTeamMemberRole(workspaceId: string) {
   const queryClient = useQueryClient();
 
@@ -189,13 +185,7 @@ export function useUpdateTeamMemberRole(workspaceId: string) {
       teamId: string;
       targetedUserId: string;
       role: TeamRole;
-    }) =>
-      updateTeamMemberRole(
-        workspaceId,
-        teamId,
-        targetedUserId,
-        role,
-      ),
+    }) => updateTeamMemberRole(workspaceId, teamId, targetedUserId, role),
 
     onSuccess: () => {
       return queryClient.invalidateQueries({

@@ -1,4 +1,4 @@
-import { createUserWorkspace, getUserWorkspaces, getWorkspaceBySlug } from "@/services/workspace";
+import { createUserWorkspace, getUserWorkspaces, getWorkspaceBySlug } from "@/services/workspace.services";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 export function useWorkspace(slug: string) {

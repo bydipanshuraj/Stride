@@ -21,7 +21,7 @@ export async function createTeam(
   workspaceId: string,
   input: CreateTeamInput,
 ): Promise<Team> {
-  const response = await fetch(`${BASE_URL}/${workspaceId}/teams`, {
+  const response = await fetch(`${BASE_URL}/workspaces/${workspaceId}/teams`, {
     method: "POST",
     credentials: "include",
     headers: {
@@ -43,7 +43,7 @@ export async function createTeam(
 export async function getWorkspaceTeams(
   workspaceId: string,
 ): Promise<TeamWithMembership[]> {
-  const response = await fetch(`${BASE_URL}/${workspaceId}/teams`, {
+  const response = await fetch(`${BASE_URL}/workspaces/${workspaceId}/teams`, {
     credentials: "include",
   });
 
@@ -60,7 +60,7 @@ export async function getWorkspaceTeams(
 export async function getUserTeams(
   workspaceId: string,
 ): Promise<TeamWithMembership[]> {
-  const response = await fetch(`${BASE_URL}/${workspaceId}/teams/me`, {
+  const response = await fetch(`${BASE_URL}/workspaces/${workspaceId}/teams/me`, {
     credentials: "include",
   });
 
@@ -78,7 +78,7 @@ export async function getTeamById(
   workspaceId: string,
   teamId: string,
 ): Promise<Team> {
-  const response = await fetch(`${BASE_URL}/${workspaceId}/teams/${teamId}`, {
+  const response = await fetch(`${BASE_URL}/workspaces/${workspaceId}/teams/${teamId}`, {
     credentials: "include",
   });
 
@@ -97,7 +97,7 @@ export async function getTeamMembers(
   teamId: string,
 ): Promise<TeamMember[]> {
   const response = await fetch(
-    `${BASE_URL}/${workspaceId}/teams/${teamId}/members`,
+    `${BASE_URL}/workspaces/${workspaceId}/teams/${teamId}/members`,
     {
       credentials: "include",
     },
@@ -118,7 +118,7 @@ export async function joinTeam(
   teamId: string,
 ): Promise<void> {
   const response = await fetch(
-    `${BASE_URL}/${workspaceId}/teams/${teamId}/join`,
+    `${BASE_URL}/workspaces/${workspaceId}/teams/${teamId}/join`,
     {
       method: "POST",
       credentials: "include",
@@ -138,7 +138,7 @@ export async function leaveTeam(
   teamId: string,
 ): Promise<void> {
   const response = await fetch(
-    `${BASE_URL}/${workspaceId}/teams/${teamId}/leave`,
+    `${BASE_URL}/workspaces/${workspaceId}/teams/${teamId}/leave`,
     {
       method: "POST",
       credentials: "include",
@@ -158,7 +158,7 @@ export async function updateTeam(
   teamId: string,
   input: UpdateTeamInput,
 ): Promise<Team> {
-  const response = await fetch(`${BASE_URL}/${workspaceId}/teams/${teamId}`, {
+  const response = await fetch(`${BASE_URL}/workspaces/${workspaceId}/teams/${teamId}`, {
     method: "PATCH",
     credentials: "include",
     headers: {
@@ -181,7 +181,7 @@ export async function deleteTeam(
   workspaceId: string,
   teamId: string,
 ): Promise<void> {
-  const response = await fetch(`${BASE_URL}/${workspaceId}/teams/${teamId}`, {
+  const response = await fetch(`${BASE_URL}/workspaces/${workspaceId}/teams/${teamId}`, {
     method: "DELETE",
     credentials: "include",
   });
@@ -200,7 +200,7 @@ export async function addTeamMembers(
   targetedUserIds: string[],
 ): Promise<number> {
   const response = await fetch(
-    `${BASE_URL}/${workspaceId}/teams/${teamId}/members`,
+    `${BASE_URL}/workspaces/${workspaceId}/teams/${teamId}/members`,
     {
       method: "POST",
       credentials: "include",
@@ -229,7 +229,7 @@ export async function removeTeamMembers(
   targetedUserIds: string[],
 ): Promise<number> {
   const response = await fetch(
-    `${BASE_URL}/${workspaceId}/teams/${teamId}/members`,
+    `${BASE_URL}/workspaces/${workspaceId}/teams/${teamId}/members`,
     {
       method: "DELETE",
       credentials: "include",
@@ -259,7 +259,7 @@ export async function updateTeamMemberRole(
   role: TeamRole,
 ): Promise<void> {
   const response = await fetch(
-    `${BASE_URL}/${workspaceId}/teams/${teamId}/members/${targetedUserId}/role`,
+    `${BASE_URL}/workspaces/${workspaceId}/teams/${teamId}/members/${targetedUserId}/role`,
     {
       method: "PATCH",
       credentials: "include",

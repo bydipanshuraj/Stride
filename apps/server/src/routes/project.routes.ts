@@ -537,7 +537,6 @@ router.post(
   },
 );
 
-
 router.get(
   "/:projectId/updates",
   authMiddleware,
@@ -560,10 +559,7 @@ router.get(
         });
       }
 
-      const projectUpdates = await getprojectUpdate(
-        projectId,
-        userId,
-      );
+      const projectUpdates = await getprojectUpdate(projectId, userId);
 
       return res.status(200).json({
         success: true,
@@ -603,10 +599,7 @@ router.get(
         });
       }
 
-      const latestUpdate = await getLatestProjectUpdate(
-        projectId,
-        userId,
-      );
+      const latestUpdate = await getLatestProjectUpdate(projectId, userId);
 
       return res.status(200).json({
         success: true,

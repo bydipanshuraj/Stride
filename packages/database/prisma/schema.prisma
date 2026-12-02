@@ -72,9 +72,9 @@ enum ProjectHealth {
   OFF_TRACK
 }
 
-enum TeamRole{
-ADMIN
-MEMBER
+enum TeamRole {
+  ADMIN
+  MEMBER
 }
 
 model User {
@@ -91,7 +91,7 @@ model User {
   sentWorkspaceInvitations WorkspaceInvitation[]
   ledProjects              Project[]             @relation("ProjectLead")
   projectUpdates           ProjectUpdate[]
-  teamMemberships TeamMember[]
+  teamMemberships          TeamMember[]
 
   assignedIssues Issue[] @relation("IssueAssignee")
   createdIssues  Issue[] @relation("IssueCreator")
@@ -115,27 +115,31 @@ model Project {
   status       ProjectStatus @default(PLANNED)
   icon         String        @default("folder")
   color        String        @default("#9B72F2")
-  key          String?       @unique
+  key          String
   issueCounter Int           @default(0)
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  archivedAt DateTime?
 
   workspaceId String
   priority    ProjectPriority @default(MEDIUM)
   leadId      String?
-  issues      Issue[]
-  updates     ProjectUpdate[]
+
+  startDate DateTime?
+  dueDate   DateTime?
+
+  issues  Issue[]
+  updates ProjectUpdate[]
+  teams   Team[]
+  members ProjectMember[]
+  tags    String[]
 
   lead User? @relation("ProjectLead", fields: [leadId], references: [id], onDelete: SetNull)
 
-  workspace Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  members   ProjectMember[]
-  tags      String[]
-  startDate DateTime
-  dueDate   DateTime
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
 
-  @@index([workspaceId])
+  @@unique([workspaceId, key])
 }
 
 model ProjectUpdate {
@@ -160,9 +164,9 @@ model Issue {
   title       String
   description String
   status      IssueStatus   @default(TO_DO)
-  priority    IssuePriority
-  dueDate     DateTime?
-  type        IssueType
+  priority    IssuePriority @default(MEDIUM)
+  dueDate     DateTime?  
+  type        IssueType  @default(TASK)
   labels      String[]
   number      Int?
 
@@ -177,10 +181,14 @@ model Issue {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  teamId    String?
+  team      Team?    @relation(fields: [teamId], references: [id] , onDelete: SetNull)
+  
 
   @@unique([projectId, number])
   @@index([projectId, status])
   @@index([assigneeId])
+  @@index([teamId])
 }
 
 model ProjectMember {
@@ -192,6 +200,7 @@ model ProjectMember {
   user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([projectId, userId])
+  @@index([userId])
 }
 
 model Workspace {
@@ -204,7 +213,6 @@ model Workspace {
   members     WorkspaceMember[]
   projects    Project[]
   invitations WorkspaceInvitation[]
-  teams       Team[]
 }
 
 model WorkspaceMember {
@@ -238,34 +246,32 @@ model WorkspaceInvitation {
 }
 
 model Team {
-  id          String   @id @default(cuid())
-  name        String
-  identifier  String
-  workspaceId String
-  icon        String?
-  color       String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  member TeamMember[]
-  
+  id         String       @id @default(cuid())
+  name       String
+  identifier String
+  projectId  String
+  icon       String?
+  color      String?
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+  member     TeamMember[]
+  issues     Issue[]
+  project    Project      @relation(fields: [projectId], references: [id] , onDelete: Cascade)
 
-  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-
-  @@unique([workspaceId, identifier])
+  @@unique([projectId, identifier])
 }
 
 model TeamMember {
-
-  id String @id @default(cuid())
-  teamId String
-  userId String
+  id        String   @id @default(cuid())
+  teamId    String
+  userId    String
   createdAt DateTime @default(now())
 
-  team Team @relation(fields: [teamId], references: [id] , onDelete: Cascade)
-  user User @relation(fields: [userId] , references: [id] , onDelete: Cascade)
+  team Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   role TeamRole @default(MEMBER)
 
   @@unique([teamId, userId])
   
-  
+  @@index([userId])
 }
