@@ -3,533 +3,531 @@ import { Prisma } from "../../../../packages/database/generated/prisma/client";
 type ProjectHealth = "ON_TRACK" | "AT_RISK" | "OFF_TRACK";
 
 export async function createProject(
-  name: string,
-  workspaceId: string,
-  userId: string,
-  description: string | null,
-  icon: string,
-  color: string,
-  leadId: string | null,
-  memberIds: string[],
-  status: "PLANNED" | "ACTIVE" | "ON_HOLD" | "COMPLETED" | "CANCELLED",
-  priority: "LOW" | "MEDIUM" | "HIGH" | "URGENT",
-  tags: string[],
-  dueDate: string,
-  startDate: string,
+	name: string,
+	workspaceId: string,
+	userId: string,
+	description: string | null,
+	icon: string,
+	color: string,
+	leadId: string | null,
+	memberIds: string[],
+	status: "PLANNED" | "ACTIVE" | "ON_HOLD" | "COMPLETED" | "CANCELLED",
+	priority: "LOW" | "MEDIUM" | "HIGH" | "URGENT",
+	tags: string[],
+	dueDate: string,
+	startDate: string,
 ) {
-  const membership = await prisma.workspaceMember.findUnique({
-    where: {
-      userId_workspaceId: {
-        userId,
-        workspaceId,
-      },
-    },
-  });
+	const membership = await prisma.workspaceMember.findUnique({
+		where: {
+			userId_workspaceId: {
+				userId,
+				workspaceId,
+			},
+		},
+	});
 
-  if (!membership) {
-    throw new Error("Unauthorized access to workspace");
-  }
+	if (!membership) {
+		throw new Error("Unauthorized access to workspace");
+	}
 
-  const selectedLeadId = leadId ?? userId;
+	const selectedLeadId = leadId ?? userId;
 
-  const allMemberIds = [userId, selectedLeadId, ...memberIds];
+	const allMemberIds = [userId, selectedLeadId, ...memberIds];
 
-  const uniqueMemberIds = [...new Set(allMemberIds)];
+	const uniqueMemberIds = [...new Set(allMemberIds)];
 
-  const workspaceMembers = await prisma.workspaceMember.findMany({
-    where: {
-      workspaceId,
-      userId: {
-        in: uniqueMemberIds,
-      },
-    },
+	const workspaceMembers = await prisma.workspaceMember.findMany({
+		where: {
+			workspaceId,
+			userId: {
+				in: uniqueMemberIds,
+			},
+		},
 
-    select: {
-      userId: true,
-    },
-  });
+		select: {
+			userId: true,
+		},
+	});
 
-  if (workspaceMembers.length !== uniqueMemberIds.length) {
-    throw new Error("One or more selected users are not workspace members");
-  }
+	if (workspaceMembers.length !== uniqueMemberIds.length) {
+		throw new Error("One or more selected users are not workspace members");
+	}
 
-  const projectMembers = uniqueMemberIds.map((memberId) => ({
-    userId: memberId,
-    role: memberId === selectedLeadId ? ("LEAD" as const) : ("MEMBER" as const),
-  }));
+	const projectMembers = uniqueMemberIds.map((memberId) => ({
+		userId: memberId,
+		role:
+			memberId === selectedLeadId
+				? ("LEAD" as const)
+				: ("MEMBER" as const),
+	}));
 
-  const baseKey =
-    name
-      .trim()
-      .replace(/[^a-zA-Z0-9]/g, "")
-      .slice(0, 3)
-      .toUpperCase() || "PRJ";
+	const baseKey =
+		name
+			.trim()
+			.replace(/[^a-zA-Z0-9]/g, "")
+			.slice(0, 3)
+			.toUpperCase() || "PRJ";
 
-  let project;
+	let project;
 
-  for (let attempt = 1; attempt <= 20; attempt++) {
-    const projectKey = attempt === 1 ? baseKey : `${baseKey}${attempt}`;
+	for (let attempt = 1; attempt <= 20; attempt++) {
+		const projectKey = attempt === 1 ? baseKey : `${baseKey}${attempt}`;
 
-    try {
-      project = await prisma.project.create({
-        data: {
-          name,
-          key: projectKey,
-          workspaceId,
-          description,
-          icon,
-          color,
-          leadId: selectedLeadId,
-          status,
-          priority,
-          tags,
-          startDate: new Date(startDate),
-          dueDate: new Date(dueDate),
-          members: {
-            create: projectMembers,
-          },
-        },
-      });
-      break;
-    } catch (error) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === "P2002"
-      ) {
-        continue;
-      }
+		try {
+			project = await prisma.project.create({
+				data: {
+					name,
+					key: projectKey,
+					workspaceId,
+					description,
+					icon,
+					color,
+					leadId: selectedLeadId,
+					status,
+					priority,
+					tags,
+					startDate: new Date(startDate),
+					dueDate: new Date(dueDate),
+					members: {
+						create: projectMembers,
+					},
+				},
+			});
+			break;
+		} catch (error) {
+			if (
+				error instanceof Prisma.PrismaClientKnownRequestError &&
+				error.code === "P2002"
+			) {
+				continue;
+			}
 
-      throw error;
-    }
-  }
+			throw error;
+		}
+	}
 
-  if (!project) {
-    throw new Error("Unable to generate a unique project key");
-  }
+	if (!project) {
+		throw new Error("Unable to generate a unique project key");
+	}
 
-  return project;
+	return project;
 }
 
 export async function getWorkspaceProjectsBySlug(slug: string, userId: string) {
-  const normalizedSlug = slug.trim().toLowerCase();
+	const normalizedSlug = slug.trim().toLowerCase();
 
-  const workspace = await prisma.workspace.findFirst({
-    where: {
-      slug: normalizedSlug,
-      members: {
-        some: { userId },
-      },
-    },
-    include: {
-      projects: {
-        orderBy: {
-          createdAt: "desc",
-        },
-        include: {
-          members: {
-            include: {
-              user: {
-                select: {
-                  id: true,
-                  name: true,
-                  imageUrl: true,
-                },
-              },
-            },
-          },
-          _count: {
-            select: {
-              issues:true
-            }
-          }
-        },
-      },
-    },
-  });
+	const workspace = await prisma.workspace.findFirst({
+		where: {
+			slug: normalizedSlug,
+			members: {
+				some: { userId },
+			},
+		},
+		include: {
+			projects: {
+				orderBy: {
+					createdAt: "desc",
+				},
+				include: {
+					members: {
+						include: {
+							user: {
+								select: {
+									id: true,
+									name: true,
+									imageUrl: true,
+								},
+							},
+						},
+					},
+					_count: {
+						select: {
+							issues: true,
+						},
+					},
+				},
+			},
+		},
+	});
 
-  const completedIssuesCounts = await prisma.issue.groupBy({
-    by: ["projectId"],
-    where: {
-      projectId: {
-        in:workspace?.projects.map((project)=>project.id)
-      },
-      status:"DONE"
-    },
-    _count: {
-      _all:true
-    }
-  })
+	const completedIssuesCounts = await prisma.issue.groupBy({
+		by: ["projectId"],
+		where: {
+			projectId: {
+				in: workspace?.projects.map((project) => project.id),
+			},
+			status: "DONE",
+		},
+		_count: {
+			_all: true,
+		},
+	});
 
-  const completedIssuesMap = new Map(
-    completedIssuesCounts.map((item) => [
-      item.projectId,
-      item._count._all,
-    ])
-  )
+	const completedIssuesMap = new Map(
+		completedIssuesCounts.map((item) => [item.projectId, item._count._all]),
+	);
 
-  
+	if (!workspace) {
+		throw new Error("Workspace not found or unauthorized");
+	}
 
-  if (!workspace) {
-    throw new Error("Workspace not found or unauthorized");
-  }
-
-  return workspace.projects.map(({ _count, ...project }) => ({
-     ...project,
-     totalIssues: _count.issues,
-     completedIssues: completedIssuesMap.get(project.id) ?? 0,
-   }));
+	return workspace.projects.map(({ _count, ...project }) => ({
+		...project,
+		totalIssues: _count.issues,
+		completedIssues: completedIssuesMap.get(project.id) ?? 0,
+	}));
 }
 
 export async function getProjectById(projectId: string, userId: string) {
-  const project = await prisma.project.findFirst({
-    where: {
-      id: projectId,
-      workspace: {
-        members: {
-          some: {
-            userId,
-          },
-        },
-      },
-    },
-    include: {
-      members: {
-        include: {
-          user: {
-            select: {
-              id: true,
-              name: true,
-              imageUrl: true,
-            },
-          },
-        },
-      },
-    },
-  });
+	const project = await prisma.project.findFirst({
+		where: {
+			id: projectId,
+			workspace: {
+				members: {
+					some: {
+						userId,
+					},
+				},
+			},
+		},
+		include: {
+			members: {
+				include: {
+					user: {
+						select: {
+							id: true,
+							name: true,
+							imageUrl: true,
+						},
+					},
+				},
+			},
+		},
+	});
 
-  if (!project) {
-    throw new Error("Project not found or unauthorized");
-  }
+	if (!project) {
+		throw new Error("Project not found or unauthorized");
+	}
 
-  return project;
+	return project;
 }
 
 export async function getProjectMembers(projectId: string, userId: string) {
-  const membership = await prisma.projectMember.findUnique({
-    where: {
-      projectId_userId: {
-        projectId,
-        userId,
-      },
-    },
-  });
+	const membership = await prisma.projectMember.findUnique({
+		where: {
+			projectId_userId: {
+				projectId,
+				userId,
+			},
+		},
+	});
 
-  if (!membership) {
-    throw new Error("you are not member of the group");
-  }
+	if (!membership) {
+		throw new Error("you are not member of the group");
+	}
 
-  if (!membership) {
-    throw new Error("Project not found or unauthorized");
-  }
+	if (!membership) {
+		throw new Error("Project not found or unauthorized");
+	}
 
-  const members = await prisma.projectMember.findMany({
-    where: {
-      projectId,
-    },
-    select: {
-      userId: true,
-      role: true,
-      user: {
-        select: {
-          id: true,
-          name: true,
-          imageUrl: true,
-          email: true,
-        },
-      },
-    },
-  });
+	const members = await prisma.projectMember.findMany({
+		where: {
+			projectId,
+		},
+		select: {
+			userId: true,
+			role: true,
+			user: {
+				select: {
+					id: true,
+					name: true,
+					imageUrl: true,
+					email: true,
+				},
+			},
+		},
+	});
 
-  return members;
+	return members;
 }
 
 export async function getAvilableProjectMembers(
-  projectId: string,
-  userId: string,
+	projectId: string,
+	userId: string,
 ) {
-  const project = await prisma.project.findFirst({
-    where: {
-      id: projectId,
-      workspace: {
-        members: {
-          some: { userId },
-        },
-      },
-    },
-    select: {
-      workspaceId: true,
-      members: {
-        select: {
-          userId: true,
-        },
-      },
-    },
-  });
+	const project = await prisma.project.findFirst({
+		where: {
+			id: projectId,
+			workspace: {
+				members: {
+					some: { userId },
+				},
+			},
+		},
+		select: {
+			workspaceId: true,
+			members: {
+				select: {
+					userId: true,
+				},
+			},
+		},
+	});
 
-  if (!project) {
-    throw new Error("Project not found or unauthorized");
-  }
+	if (!project) {
+		throw new Error("Project not found or unauthorized");
+	}
 
-  const existingMemberIds = project.members.map((member) => member.userId);
+	const existingMemberIds = project.members.map((member) => member.userId);
 
-  const avilableMembers = await prisma.workspaceMember.findMany({
-    where: {
-      workspaceId: project.workspaceId,
-      userId: {
-        notIn: existingMemberIds,
-      },
-    },
+	const avilableMembers = await prisma.workspaceMember.findMany({
+		where: {
+			workspaceId: project.workspaceId,
+			userId: {
+				notIn: existingMemberIds,
+			},
+		},
 
-    select: {
-      user: {
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          imageUrl: true,
-        },
-      },
-    },
-  });
+		select: {
+			user: {
+				select: {
+					id: true,
+					name: true,
+					email: true,
+					imageUrl: true,
+				},
+			},
+		},
+	});
 
-  return avilableMembers.map((member) => member.user);
+	return avilableMembers.map((member) => member.user);
 }
 
 export async function addProjectMembers(
-  projectId: string,
-  userId: string,
-  memberIds: string[],
+	projectId: string,
+	userId: string,
+	memberIds: string[],
 ) {
-  const project = await prisma.project.findFirst({
-    where: {
-      id: projectId,
-      workspace: {
-        members: {
-          some: { userId },
-        },
-      },
-    },
-    select: {
-      workspaceId: true,
-      members: {
-        where: { userId },
-        select: { role: true },
-      },
-      workspace: {
-        select: {
-          members: {
-            where: { userId },
-            select: { role: true },
-          },
-        },
-      },
-    },
-  });
+	const project = await prisma.project.findFirst({
+		where: {
+			id: projectId,
+			workspace: {
+				members: {
+					some: { userId },
+				},
+			},
+		},
+		select: {
+			workspaceId: true,
+			members: {
+				where: { userId },
+				select: { role: true },
+			},
+			workspace: {
+				select: {
+					members: {
+						where: { userId },
+						select: { role: true },
+					},
+				},
+			},
+		},
+	});
 
-  if (!project) {
-    throw new Error("Project not found or unauthorized");
-  }
+	if (!project) {
+		throw new Error("Project not found or unauthorized");
+	}
 
-  const projectRole = project.members[0]?.role;
-  const workspaceRole = project.workspace.members[0]?.role;
+	const projectRole = project.members[0]?.role;
+	const workspaceRole = project.workspace.members[0]?.role;
 
-  const canAddMembers =
-    projectRole === "LEAD" ||
-    workspaceRole === "OWNER" ||
-    workspaceRole === "ADMIN";
+	const canAddMembers =
+		projectRole === "LEAD" ||
+		workspaceRole === "OWNER" ||
+		workspaceRole === "ADMIN";
 
-  if (!canAddMembers) {
-    throw new Error("You don't have permission to add project members");
-  }
+	if (!canAddMembers) {
+		throw new Error("You don't have permission to add project members");
+	}
 
-  const uniqueMemberIds = [...new Set(memberIds)];
+	const uniqueMemberIds = [...new Set(memberIds)];
 
-  if (uniqueMemberIds.length === 0) {
-    throw new Error("Select at least one member");
-  }
+	if (uniqueMemberIds.length === 0) {
+		throw new Error("Select at least one member");
+	}
 
-  const workspaceMembers = await prisma.workspaceMember.findMany({
-    where: {
-      workspaceId: project.workspaceId,
-      userId: {
-        in: uniqueMemberIds,
-      },
-    },
-    select: {
-      userId: true,
-    },
-  });
+	const workspaceMembers = await prisma.workspaceMember.findMany({
+		where: {
+			workspaceId: project.workspaceId,
+			userId: {
+				in: uniqueMemberIds,
+			},
+		},
+		select: {
+			userId: true,
+		},
+	});
 
-  if (workspaceMembers.length !== uniqueMemberIds.length) {
-    throw new Error("One or more users are not workspace members");
-  }
+	if (workspaceMembers.length !== uniqueMemberIds.length) {
+		throw new Error("One or more users are not workspace members");
+	}
 
-  await prisma.projectMember.createMany({
-    data: uniqueMemberIds.map((memberId) => ({
-      projectId,
-      userId: memberId,
-      role: "MEMBER" as const,
-    })),
-    skipDuplicates: true,
-  });
+	await prisma.projectMember.createMany({
+		data: uniqueMemberIds.map((memberId) => ({
+			projectId,
+			userId: memberId,
+			role: "MEMBER" as const,
+		})),
+		skipDuplicates: true,
+	});
 
-  return prisma.projectMember.findMany({
-    where: {
-      projectId,
-    },
-    select: {
-      userId: true,
-      role: true,
-      user: {
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          imageUrl: true,
-        },
-      },
-    },
-  });
+	return prisma.projectMember.findMany({
+		where: {
+			projectId,
+		},
+		select: {
+			userId: true,
+			role: true,
+			user: {
+				select: {
+					id: true,
+					name: true,
+					email: true,
+					imageUrl: true,
+				},
+			},
+		},
+	});
 }
 
 export async function createProjectUpdate(
-  projectId: string,
-  userId: string,
-  content: string,
-  health: ProjectHealth,
+	projectId: string,
+	userId: string,
+	content: string,
+	health: ProjectHealth,
 ) {
-  const project = await prisma.project.findFirst({
-    where: {
-      id: projectId,
-      members: {
-        some: {
-          userId,
-        },
-      },
-    },
-    select: {
-      id: true,
-    },
-  });
+	const project = await prisma.project.findFirst({
+		where: {
+			id: projectId,
+			members: {
+				some: {
+					userId,
+				},
+			},
+		},
+		select: {
+			id: true,
+		},
+	});
 
-  if (!project) {
-    throw new Error("Project not found");
-  }
+	if (!project) {
+		throw new Error("Project not found");
+	}
 
-  if (!content.trim()) {
-    throw new Error("Update content is required");
-  }
+	if (!content.trim()) {
+		throw new Error("Update content is required");
+	}
 
-  const projectUpdate = await prisma.projectUpdate.create({
-    data: {
-      projectId,
-      authorId: userId,
-      content: content.trim(),
-      health,
-    },
-    include: {
-      author: {
-        select: {
-          id: true,
-          name: true,
-          imageUrl: true,
-        },
-      },
-    },
-  });
+	const projectUpdate = await prisma.projectUpdate.create({
+		data: {
+			projectId,
+			authorId: userId,
+			content: content.trim(),
+			health,
+		},
+		include: {
+			author: {
+				select: {
+					id: true,
+					name: true,
+					imageUrl: true,
+				},
+			},
+		},
+	});
 
-  return projectUpdate;
+	return projectUpdate;
 }
 
 export async function getprojectUpdate(projectId: string, userId: string) {
-  const project = await prisma.project.findUnique({
-    where: {
-      id: projectId,
-      members: {
-        some: {
-          userId,
-        },
-      },
-    },
-    select: {
-      id: true,
-    },
-  });
+	const project = await prisma.project.findUnique({
+		where: {
+			id: projectId,
+			members: {
+				some: {
+					userId,
+				},
+			},
+		},
+		select: {
+			id: true,
+		},
+	});
 
-  if (!project) {
-    throw new Error("Project not found");
-  }
+	if (!project) {
+		throw new Error("Project not found");
+	}
 
-  const projectUpdates = await prisma.projectUpdate.findMany({
-    where: {
-      projectId,
-    },
-    include: {
-      author: {
-        select: {
-          id: true,
-          name: true,
-          imageUrl: true,
-        },
-      },
-    },
-    orderBy: {
-      createdAt: "desc",
-    },
-  });
+	const projectUpdates = await prisma.projectUpdate.findMany({
+		where: {
+			projectId,
+		},
+		include: {
+			author: {
+				select: {
+					id: true,
+					name: true,
+					imageUrl: true,
+				},
+			},
+		},
+		orderBy: {
+			createdAt: "desc",
+		},
+	});
 
-  return projectUpdates;
+	return projectUpdates;
 }
 
 export async function getLatestProjectUpdate(
-  projectId: string,
-  userId: string,
+	projectId: string,
+	userId: string,
 ) {
-  const project = await prisma.project.findUnique({
-    where: {
-      id: projectId,
-      members: {
-        some: {
-          userId,
-        },
-      },
-    },
-    select: {
-      id: true,
-    },
-  });
+	const project = await prisma.project.findUnique({
+		where: {
+			id: projectId,
+			members: {
+				some: {
+					userId,
+				},
+			},
+		},
+		select: {
+			id: true,
+		},
+	});
 
-  if (!project) {
-    throw new Error("Project not found or access denied");
-  }
+	if (!project) {
+		throw new Error("Project not found or access denied");
+	}
 
-  const latestUpdate = await prisma.projectUpdate.findFirst({
-    where: {
-      projectId,
-    },
-    include: {
-      author: {
-        select: {
-          id: true,
-          name: true,
-          imageUrl: true,
-        },
-      },
-    },
-    orderBy: {
-      createdAt: "desc",
-    },
-  });
+	const latestUpdate = await prisma.projectUpdate.findFirst({
+		where: {
+			projectId,
+		},
+		include: {
+			author: {
+				select: {
+					id: true,
+					name: true,
+					imageUrl: true,
+				},
+			},
+		},
+		orderBy: {
+			createdAt: "desc",
+		},
+	});
 
-  return latestUpdate;
+	return latestUpdate;
 }

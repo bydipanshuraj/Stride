@@ -1,152 +1,151 @@
 import { Project } from "@/types/project";
-import { CreateProjectUpdateInput, ProjectUpdate } from "@/types/project-update";
+import {
+	CreateProjectUpdateInput,
+	ProjectUpdate,
+} from "@/types/project-update";
 
 export async function getProjectById(projectId: string): Promise<Project> {
-  const response = await fetch(
-    `${process.env.NEXT_PUBLIC_API_URL}/projects/${encodeURIComponent(projectId)}`,
-    {
-      method: "GET",
-      credentials: "include",
-    },
-  );
+	const response = await fetch(
+		`${process.env.NEXT_PUBLIC_API_URL}/projects/${encodeURIComponent(projectId)}`,
+		{
+			method: "GET",
+			credentials: "include",
+		},
+	);
 
-  if (!response.ok) {
-    throw new Error("Failed to fetch project");
-  }
+	if (!response.ok) {
+		throw new Error("Failed to fetch project");
+	}
 
-  const data = await response.json();
+	const data = await response.json();
 
-  return data.project;
+	return data.project;
 }
 
-
 export async function getAvailableProjectMembers(projectId: string) {
-  const response = await fetch(
-    `${process.env.NEXT_PUBLIC_API_URL}/projects/${encodeURIComponent(projectId)}/available-members`,
-    {
-      method: "GET",
-      credentials: "include",
-    },
-  );
+	const response = await fetch(
+		`${process.env.NEXT_PUBLIC_API_URL}/projects/${encodeURIComponent(projectId)}/available-members`,
+		{
+			method: "GET",
+			credentials: "include",
+		},
+	);
 
-  if (!response.ok) {
-    throw new Error("Failed to fetch available project members");
-  }
+	if (!response.ok) {
+		throw new Error("Failed to fetch available project members");
+	}
 
-  const data = await response.json();
+	const data = await response.json();
 
-  return data.availableMembers;
+	return data.availableMembers;
 }
 
 export async function addProjectMembers(
-  projectId: string,
-  memberIds: string[],
+	projectId: string,
+	memberIds: string[],
 ) {
-  const response = await fetch(
-    `${process.env.NEXT_PUBLIC_API_URL}/projects/${encodeURIComponent(projectId)}/members`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      credentials: "include",
-      body: JSON.stringify({ memberIds }),
-    },
-  );
+	const response = await fetch(
+		`${process.env.NEXT_PUBLIC_API_URL}/projects/${encodeURIComponent(projectId)}/members`,
+		{
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+			},
+			credentials: "include",
+			body: JSON.stringify({ memberIds }),
+		},
+	);
 
-  if (!response.ok) {
-    throw new Error("Failed to add project members");
-  }
+	if (!response.ok) {
+		throw new Error("Failed to add project members");
+	}
 
-  const data = await response.json();
+	const data = await response.json();
 
-  return data.members;
+	return data.members;
 }
 
-
 export async function createProjectUpdate(
-  projectId: string,
-  data: CreateProjectUpdateInput,
+	projectId: string,
+	data: CreateProjectUpdateInput,
 ): Promise<ProjectUpdate> {
-  const response = await fetch(
-    `${process.env.NEXT_PUBLIC_API_URL}/projects/${encodeURIComponent(projectId)}/postupdate`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      credentials: "include",
-      body: JSON.stringify(data),
-    },
-  );
+	const response = await fetch(
+		`${process.env.NEXT_PUBLIC_API_URL}/projects/${encodeURIComponent(projectId)}/postupdate`,
+		{
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+			},
+			credentials: "include",
+			body: JSON.stringify(data),
+		},
+	);
 
-  const result = await response.json();
+	const result = await response.json();
 
-  if (!response.ok) {
-    throw new Error(result.message || "Failed to create project update");
-  }
+	if (!response.ok) {
+		throw new Error(result.message || "Failed to create project update");
+	}
 
-  return result.projectUpdate;
+	return result.projectUpdate;
 }
 
 export async function getProjectUpdates(
-  projectId: string,
+	projectId: string,
 ): Promise<ProjectUpdate[]> {
-  const response = await fetch(
-    `${process.env.NEXT_PUBLIC_API_URL}/projects/${encodeURIComponent(projectId)}/updates`,
-    {
-      method: "GET",
-      credentials: "include",
-    },
-  );
+	const response = await fetch(
+		`${process.env.NEXT_PUBLIC_API_URL}/projects/${encodeURIComponent(projectId)}/updates`,
+		{
+			method: "GET",
+			credentials: "include",
+		},
+	);
 
-  const result = await response.json();
+	const result = await response.json();
 
-  if (!response.ok) {
-    throw new Error(result.message || "Failed to fetch project updates");
-  }
+	if (!response.ok) {
+		throw new Error(result.message || "Failed to fetch project updates");
+	}
 
-  return result.projectUpdates;
+	return result.projectUpdates;
 }
-
 
 export async function getLatestProjectUpdate(
-  projectId: string,
+	projectId: string,
 ): Promise<ProjectUpdate | null> {
-  const response = await fetch(
-    `${process.env.NEXT_PUBLIC_API_URL}/projects/${encodeURIComponent(projectId)}/updates/latest`,
-    {
-      method: "GET",
-      credentials: "include",
-    },
-  );
+	const response = await fetch(
+		`${process.env.NEXT_PUBLIC_API_URL}/projects/${encodeURIComponent(projectId)}/updates/latest`,
+		{
+			method: "GET",
+			credentials: "include",
+		},
+	);
 
-  const result = await response.json();
+	const result = await response.json();
 
-  if (!response.ok) {
-    throw new Error(result.message || "Failed to fetch latest project update");
-  }
+	if (!response.ok) {
+		throw new Error(
+			result.message || "Failed to fetch latest project update",
+		);
+	}
 
-  return result.latestUpdate;
+	return result.latestUpdate;
 }
 
+export async function getWorkspaceProjects(slug: string): Promise<Project[]> {
+	const response = await fetch(
+		`${process.env.NEXT_PUBLIC_API_URL}/projects/workspace/${encodeURIComponent(slug)}/projects`,
+		{
+			method: "GET",
+			credentials: "include",
+		},
+	);
 
-export async function getWorkspaceProjects(
-  slug: string,
-): Promise<Project[]> {
-  const response = await fetch(
-    `${process.env.NEXT_PUBLIC_API_URL}/projects/workspace/${encodeURIComponent(slug)}/projects`,
-    {
-      method: "GET",
-      credentials: "include",
-    },
-  );
+	if (!response.ok) {
+		throw new Error("Failed to fetch workspace projects");
+	}
 
-  if (!response.ok) {
-    throw new Error("Failed to fetch workspace projects");
-  }
+	const data = await response.json();
 
-  const data = await response.json();
-
-  return data.projects;
+	return data.projects;
 }

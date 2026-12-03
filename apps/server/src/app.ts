@@ -15,43 +15,40 @@ const app = express();
 const frontendUrl = process.env.FRONTEND_URL || "http://localhost:3000";
 const isProduction = process.env.NODE_ENV === "production";
 if (isProduction) {
-  app.set("trust proxy", 1); // Required for secure cookies behind a proxy
+	app.set("trust proxy", 1); // Required for secure cookies behind a proxy
 }
 app.use(helmet());
 app.use(
-  cors({
-    origin: frontendUrl,
-    credentials: true,
-  }),
+	cors({
+		origin: frontendUrl,
+		credentials: true,
+	}),
 );
 app.use(express.json());
 
 app.use(
-  session({
-    name: "stride.sid",
-    secret: process.env.SESSION_SECRET || "local-development-only-secret",
-    resave: false,
-    saveUninitialized: false,
-    cookie: {
-      httpOnly: true, 
-      secure: isProduction,
-      sameSite: "lax",
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-    },
-  }),
+	session({
+		name: "stride.sid",
+		secret: process.env.SESSION_SECRET || "local-development-only-secret",
+		resave: false,
+		saveUninitialized: false,
+		cookie: {
+			httpOnly: true,
+			secure: isProduction,
+			sameSite: "lax",
+			maxAge: 7 * 24 * 60 * 60 * 1000,
+		},
+	}),
 );
-
 
 app.use(passport.initialize());
 app.use(passport.session());
 
-
-
 app.get("/health", (_req, res) => {
-  res.status(200).json({
-    message: "Ok",
-    service: "stride-api",
-  });
+	res.status(200).json({
+		message: "Ok",
+		service: "stride-api",
+	});
 });
 
 app.use("/workspaces", workspacerouter);
@@ -61,21 +58,21 @@ app.use("/projects", issueRouter);
 app.use("/auth", authRouter);
 
 app.get("/health/db", async (_req, res) => {
-  try {
-    await prisma.$queryRaw`SELECT 1`;
+	try {
+		await prisma.$queryRaw`SELECT 1`;
 
-    res.status(200).json({
-      status: "ok",
-      database: "connected",
-    });
-  } catch (error) {
-    console.error("Database health check failed:", error);
+		res.status(200).json({
+			status: "ok",
+			database: "connected",
+		});
+	} catch (error) {
+		console.error("Database health check failed:", error);
 
-    res.status(500).json({
-      status: "error",
-      database: "disconnected",
-    });
-  }
+		res.status(500).json({
+			status: "error",
+			database: "disconnected",
+		});
+	}
 });
 
 export default app;
