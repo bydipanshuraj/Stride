@@ -52,6 +52,7 @@ export function useCreateTeam(workspaceId: string) {
 
 	return useMutation({
 		mutationFn: (input: {
+			projectId: string;
 			name: string;
 			identifier: string;
 			icon?: string;

@@ -28,7 +28,7 @@ export function useCreateWorkspace() {
 
 		onSuccess: () => {
 			queryClient.invalidateQueries({
-				queryKey: ["workspace"],
+				queryKey: ["workspaces"],
 			});
 		},
 	});

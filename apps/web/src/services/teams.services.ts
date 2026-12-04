@@ -3,6 +3,7 @@ import { Team, TeamMember, TeamRole, TeamWithMembership } from "@/types/teams";
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
 interface CreateTeamInput {
+	projectId: string;
 	name: string;
 	identifier: string;
 	icon?: string;

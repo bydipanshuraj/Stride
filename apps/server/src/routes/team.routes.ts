@@ -144,6 +144,7 @@ function handleTeamError(res: Response, error: unknown) {
 		const notFoundErrors = [
 			"team not found",
 			"team not found in this workspace",
+			"project not found in this workspace",
 			"user is not a member of the team",
 			"user not member of the team",
 			"you are not a member of this team",
@@ -227,6 +228,7 @@ router.post(
 
 			const body = validateBody(req.body);
 
+			const projectId = validateId(body.projectId, "project ID");
 			const name = validateName(body.name);
 			const identifier = validateIdentifier(body.identifier);
 			const icon = validateOptionalString(body.icon, "icon");
@@ -237,6 +239,7 @@ router.post(
 				identifier,
 				userId,
 				workspaceId,
+				projectId,
 				icon,
 				color,
 			);

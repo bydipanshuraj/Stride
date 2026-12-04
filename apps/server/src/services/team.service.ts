@@ -5,6 +5,7 @@ export async function createTeam(
 	identifier: string,
 	userId: string,
 	workspaceId: string,
+	projectId: string,
 	icon?: string,
 	color?: string,
 ) {
@@ -22,11 +23,20 @@ export async function createTeam(
 	}
 
 	return await prisma.$transaction(async (tx) => {
+		const project = await tx.project.findUnique({
+			where: { id: projectId, workspaceId },
+			select: { id: true },
+		});
+
+		if (!project) {
+			throw new Error("Project not found in this workspace");
+		}
+
 		const newTeam = await tx.team.create({
 			data: {
 				name: name.trim(),
 				identifier: identifier.trim().toUpperCase(),
-				workspaceId,
+				projectId: project.id,
 				icon,
 				color,
 			},
@@ -60,7 +70,7 @@ export async function getWorkspaceTeams(workspaceId: string, userId: string) {
 
 	const teams = await prisma.team.findMany({
 		where: {
-			workspaceId,
+			project: { workspaceId },
 		},
 		include: {
 			member: {
@@ -93,7 +103,7 @@ export async function getUserTeams(userId: string, workspaceId: string) {
 
 	const teams = await prisma.team.findMany({
 		where: {
-			workspaceId,
+			project: { workspaceId },
 			member: {
 				some: {
 					userId,
@@ -139,7 +149,7 @@ export async function getTeamById(
 	const team = await prisma.team.findUnique({
 		where: {
 			id: teamId,
-			workspaceId: workspaceId,
+			project: { workspaceId },
 		},
 	});
 
@@ -171,7 +181,7 @@ export async function getTeamMembers(
 	const team = await prisma.team.findUnique({
 		where: {
 			id: teamId,
-			workspaceId,
+			project: { workspaceId },
 		},
 	});
 
@@ -183,7 +193,7 @@ export async function getTeamMembers(
 		where: {
 			teamId,
 			team: {
-				workspaceId,
+				project: { workspaceId },
 			},
 		},
 		select: {
@@ -223,7 +233,7 @@ export async function joinTeam(
 	const team = await prisma.team.findUnique({
 		where: {
 			id: teamId,
-			workspaceId,
+			project: { workspaceId },
 		},
 	});
 
@@ -277,7 +287,7 @@ export async function leaveTeam(
 			const team = await tx.team.findUnique({
 				where: {
 					id: teamId,
-					workspaceId,
+					project: { workspaceId },
 				},
 			});
 
@@ -352,7 +362,7 @@ export async function updateTeam(
 	const team = await prisma.team.findUnique({
 		where: {
 			id: teamId,
-			workspaceId,
+			project: { workspaceId },
 		},
 	});
 
@@ -384,7 +394,7 @@ export async function updateTeam(
 	const updatedTeam = await prisma.team.update({
 		where: {
 			id: teamId,
-			workspaceId,
+			project: { workspaceId },
 		},
 		data: {
 			name: data.name?.trim(),
@@ -420,7 +430,7 @@ export async function deleteTeam(
 			const team = await tx.team.findUnique({
 				where: {
 					id: teamId,
-					workspaceId,
+					project: { workspaceId },
 				},
 			});
 
@@ -453,7 +463,7 @@ export async function deleteTeam(
 
 			const teamCount = await tx.team.count({
 				where: {
-					workspaceId,
+					project: { workspaceId },
 				},
 			});
 
@@ -464,7 +474,7 @@ export async function deleteTeam(
 			return await tx.team.delete({
 				where: {
 					id: teamId,
-					workspaceId,
+					project: { workspaceId },
 				},
 			});
 		},
@@ -502,7 +512,7 @@ export async function addTeamMembers(
 	const team = await prisma.team.findUnique({
 		where: {
 			id: teamId,
-			workspaceId,
+			project: { workspaceId },
 		},
 	});
 
@@ -585,7 +595,7 @@ export async function removeTeamMembers(
 			const team = await tx.team.findUnique({
 				where: {
 					id: teamId,
-					workspaceId,
+					project: { workspaceId },
 				},
 			});
 
@@ -681,7 +691,7 @@ export async function updateTeamMemberRole(
 			const team = await tx.team.findUnique({
 				where: {
 					id: teamId,
-					workspaceId,
+					project: { workspaceId },
 				},
 			});
 

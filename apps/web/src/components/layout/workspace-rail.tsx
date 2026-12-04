@@ -1,3 +1,5 @@
+"use client"
+
 import { useWorkspaces } from "@/hooks/use-workspace";
 import { useParams } from "next/navigation";
 import Link from "next/link";
@@ -10,10 +12,10 @@ export function WorkspaceRail() {
 	const { data: workspaces = [] } = useWorkspaces();
 
 	return (
-		<aside>
+		<aside className="w-16">
 			<nav>
 				{workspaces.map((workspace) => {
-					const isActive = workspace.slug === workspaceSlug;
+				const isActive = workspace.slug === workspaceSlug;
 
 					return (
 						<div key={workspace.id}>

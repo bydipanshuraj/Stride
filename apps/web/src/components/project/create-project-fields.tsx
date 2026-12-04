@@ -1,24 +1,26 @@
-import { useId, useState } from "react";
+import { useId } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 type CreateProjectFieldsProps = {
 	projectName: string;
 	projectKey: string;
+	projectKeyEdited: boolean;
 	onProjectNameChange: (value: string) => void;
 	onProjectKeyChange: (value: string) => void;
+	onProjectKeyEditedChange: (value: boolean) => void;
 };
 
 export function CreateProjectFields({
 	projectName,
 	projectKey,
+	projectKeyEdited,
 	onProjectNameChange,
 	onProjectKeyChange,
+	onProjectKeyEditedChange,
 }: CreateProjectFieldsProps) {
 	const projectNameId = useId();
 	const projectKeyId = useId();
-
-	const [projectKeyEdited, setProjectKeyEdited] = useState(false);
 
 	function generateProjectKey(value: string) {
 		return value
@@ -43,12 +45,11 @@ export function CreateProjectFields({
 					className="bg-card focus-visible:border-ring focus-visible:ring-0"
 					value={projectName}
 					onChange={(e) => {
-						const value = e.target.value;
-
-						onProjectNameChange(value);
+						const name = e.target.value;
+						onProjectNameChange(name);
 
 						if (!projectKeyEdited) {
-							onProjectKeyChange(generateProjectKey(value));
+							onProjectKeyChange(generateProjectKey(name));
 						}
 					}}
 					required
@@ -70,7 +71,7 @@ export function CreateProjectFields({
 					value={projectKey}
 					onChange={(e) => {
 						onProjectKeyChange(e.target.value.toUpperCase());
-						setProjectKeyEdited(true);
+						onProjectKeyEditedChange(true);
 					}}
 					pattern="[A-Z0-9]{2,10}"
 					maxLength={10}

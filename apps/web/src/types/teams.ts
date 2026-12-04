@@ -4,7 +4,7 @@ export interface Team {
 	id: string;
 	name: string;
 	identifier: string;
-	workspaceId: string;
+	projectId: string;
 	icon: string | null;
 	color: string | null;
 	createdAt: string;

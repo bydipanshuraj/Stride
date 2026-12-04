@@ -44,6 +44,10 @@ export function SidebarTeams() {
 		isError,
 	} = useUserTeams(workspace?.id ?? "");
 
+	console.log("Workspace ID:", workspace?.id);
+	console.log("User teams:", teams);
+	console.log("Teams error:", isError);
+
 	if (isWorkspaceLoading || isLoading) {
 		return (
 			<div className="flex h-8 items-center gap-2 px-2">
@@ -71,7 +75,12 @@ export function SidebarTeams() {
 			))}
 		</>
 	);
+
+	
+	
 }
+
+
 
 function SidebarTeamItem({ team }: { team: Team }) {
 	return (
