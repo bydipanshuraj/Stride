@@ -16,6 +16,7 @@ import {
 	RiArrowRightSLine,
 	RiAddLine,
 } from "react-icons/ri";
+import ProjectSwitcher from "../project/project-switcher";
 
 type SidebarProps = {
 	counts?: {
@@ -39,7 +40,7 @@ export function Sidebar({ counts }: SidebarProps) {
 			<aside className="flex h-full w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar p-2">
 				<div className="mb-3">
 					<Suspense fallback={null}>
-						<WorkspaceSwitcher />
+						<ProjectSwitcher />
 					</Suspense>
 				</div>
 
