@@ -4,9 +4,10 @@
 	"private": true,
 	"scripts": {
 		"dev": "next dev",
-		"build": "next build",
+		"build": "bun run generate:icons && next build",
 		"start": "next start",
-		"lint": "eslint"
+		"lint": "eslint",
+		"generate:icons": "bun scripts/generate-icons.ts"
 	},
 	"dependencies": {
 		"@dnd-kit/core": "6.3.1",
