@@ -139,7 +139,14 @@ router.post(
 				"target",
 			];
 
-			if (typeof icon !== "string" || !allowedIcons.includes(icon)) {
+			if (
+				typeof icon !== "string" ||
+				!(
+					allowedIcons.includes(icon) ||
+					/^Ri[A-Za-z0-9]{1,100}$/.test(icon) ||
+					/^\p{RGI_Emoji}$/v.test(icon)
+				)
+			) {
 				return res.status(400).json({
 					success: false,
 					message: "Invalid project icon",

@@ -23,8 +23,6 @@ export function SidebarItem({ icon, label, href, count }: SidebarItemProps) {
 
 	const active = pathname === fullHref || pathname.startsWith(`${fullHref}/`);
 
-	
-
 	return (
 		<Link
 			href={fullHref}

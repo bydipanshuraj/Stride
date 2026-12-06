@@ -29,3 +29,18 @@ export type Project = {
 		};
 	}[];
 };
+
+export type CreateProjectInput = Pick<
+	Project,
+	| "name"
+	| "icon"
+	| "color"
+	| "status"
+	| "priority"
+	| "startDate"
+	| "dueDate"
+	| "tags"
+> & {
+	leadId: string | null;
+	memberIds: string[];
+};

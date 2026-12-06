@@ -1,4 +1,4 @@
-import { Project } from "@/types/project";
+import type { CreateProjectInput, Project } from "@/types/project";
 import {
 	CreateProjectUpdateInput,
 	ProjectUpdate,
@@ -148,4 +148,24 @@ export async function getWorkspaceProjects(slug: string): Promise<Project[]> {
 	const data = await response.json();
 
 	return data.projects;
+}
+
+export async function createProject(
+	workspaceId: string,
+	input: CreateProjectInput,
+) {
+	const response = await fetch(
+		`${process.env.NEXT_PUBLIC_API_URL}/projects/${encodeURIComponent(workspaceId)}/createproject`,
+		{
+			method: "POST",
+			credentials: "include",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(input),
+		},
+	);
+
+	if (!response.ok) {
+		const data = await response.json().catch(() => null);
+		throw new Error(data?.message || "Failed to create project");
+	}
 }

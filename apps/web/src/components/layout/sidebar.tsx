@@ -1,6 +1,5 @@
 import { Suspense, type ReactNode } from "react";
 
-import { WorkspaceSwitcher } from "./workspace-switcher";
 import { SidebarItem } from "./sidebar-item";
 import { SidebarProfile } from "./sidebar-profile";
 import { SidebarTeams } from "./sidebar-teams";

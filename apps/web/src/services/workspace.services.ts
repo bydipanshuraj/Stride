@@ -1,3 +1,4 @@
+import type { User } from "@/types/user";
 import type { CreateWorkspaceInput, Workspace } from "@/types/workspace";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -53,4 +54,20 @@ export async function createUserWorkspace(input: CreateWorkspaceInput) {
 		workspace: data.workspace,
 		project: data.project,
 	};
+}
+
+export async function getWorkspaceMembers(
+	slug: string,
+): Promise<{ userId: string; user: User }[]> {
+	const response = await fetch(
+		`${BASE_URL}/workspaces/${encodeURIComponent(slug)}/members`,
+		{ credentials: "include" },
+	);
+	const data = await response.json();
+
+	if (!response.ok) {
+		throw new Error(data.message || "Failed to load workspace members");
+	}
+
+	return data.members;
 }
