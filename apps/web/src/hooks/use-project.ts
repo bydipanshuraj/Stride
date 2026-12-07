@@ -1,5 +1,6 @@
 import {
 	addProjectMembers,
+	createProject,
 	createProjectUpdate,
 	getAvailableProjectMembers,
 	getLatestProjectUpdate,
@@ -7,6 +8,7 @@ import {
 	getProjectUpdates,
 	getWorkspaceProjects,
 } from "@/services/project.services";
+import { CreateProjectInput } from "@/types/project";
 import { CreateProjectUpdateInput } from "@/types/project-update";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -90,4 +92,25 @@ export function useProjects(slug: string) {
 		queryFn: () => getWorkspaceProjects(slug),
 		enabled: Boolean(slug),
 	});
+}
+
+
+export function useCreateProject(workspaceSlug: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      workspaceId,
+      input,
+    }: {
+      workspaceId: string;
+      input: CreateProjectInput;
+    }) => createProject(workspaceId, input),
+
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["workspace-projects", workspaceSlug],
+      });
+    },
+  });
 }

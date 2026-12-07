@@ -75,12 +75,7 @@ export function SidebarTeams() {
 			))}
 		</>
 	);
-
-	
-	
 }
-
-
 
 function SidebarTeamItem({ team }: { team: Team }) {
 	return (

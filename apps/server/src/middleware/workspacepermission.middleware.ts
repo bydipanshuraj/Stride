@@ -1,5 +1,8 @@
 import type { NextFunction, Request, Response } from "express";
+import { z } from "zod";
 import { canManageWorkspace } from "../services/workspace.service";
+
+const workspaceSlugSchema = z.string().trim().min(1);
 
 export default async function requireWorkspaceManager(
 	req: Request,
@@ -16,16 +19,16 @@ export default async function requireWorkspaceManager(
 
 		const userId = req.user.id;
 
-		const { slug } = req.params;
+		const slug = workspaceSlugSchema.safeParse(req.params.slug);
 
-		if (typeof slug !== "string" || !slug.trim()) {
+		if (!slug.success) {
 			return res.status(400).json({
 				success: false,
 				message: "Invalid workspace slug",
 			});
 		}
 
-		const allowed = await canManageWorkspace(userId, slug);
+		const allowed = await canManageWorkspace(userId, slug.data);
 
 		if (!allowed) {
 			return res.status(403).json({

@@ -4,6 +4,7 @@ import {
 	DialogFooter,
 	DialogHeader,
 	DialogTitle,
+	creationDialogClassName,
 } from "@/components/ui/dialog";
 import { ProjectAppearancePicker } from "@/components/appearance/project-appearance-picker";
 import { useWorkspace, useWorkspaceMembers } from "@/hooks/use-workspace";
@@ -18,8 +19,6 @@ import { Popover } from "radix-ui";
 import { cn } from "@/lib/utils";
 import { useParams } from "next/navigation";
 import { useRef, useState, type SubmitEvent } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { createProject } from "@/services/project.services";
 import { Input } from "../ui/input";
 import { Button } from "../ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
@@ -38,6 +37,7 @@ import {
 	type ProjectPriority,
 	type ProjectStatus,
 } from "@/constants/project-config";
+import { useCreateProject } from "@/hooks/use-project";
 
 type CreateProjectDialogProps = {
 	open: boolean;
@@ -85,50 +85,13 @@ export function CreateProjectDialog({
 		kind: "icon" as "icon" | "emoji",
 	});
 
-	const queryClient = useQueryClient();
-	const createProjectMutation = useMutation({
-		mutationFn: ({
-			workspaceId,
-			name,
-		}: {
-			workspaceId: string;
-			name: string;
-		}) =>
-			createProject(workspaceId, {
-				name,
-				icon: appearance.icon,
-				color: appearance.color,
-				status,
-				priority,
-				startDate,
-				dueDate,
-				leadId: leadId || null,
-				memberIds,
-				tags: [],
-			}),
-		onSuccess: () => {
-			void queryClient.invalidateQueries({
-				queryKey: ["workspace-projects", workspaceSlug],
-			});
-			setProjectName("");
-			setStatus("PLANNED");
-			setPriority("MEDIUM");
-			setStartDate("");
-			setDueDate("");
-			setLeadId("");
-			setMemberIds([]);
-			setAppearance({
-				icon: "RiFolderLine",
-				color: "#9B72F2",
-				kind: "icon",
-			});
-			onOpenChange(false);
-		},
-	});
+	const createProjectMutation = useCreateProject(workspaceSlug);
 
 	function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
 		event.preventDefault();
+
 		const name = projectName.trim();
+
 		if (
 			!workspace ||
 			!name ||
@@ -137,7 +100,43 @@ export function CreateProjectDialog({
 			createProjectMutation.isPending
 		)
 			return;
-		createProjectMutation.mutate({ workspaceId: workspace.id, name });
+
+		createProjectMutation.mutate(
+			{
+				workspaceId: workspace.id,
+				input: {
+					name,
+					icon: appearance.icon,
+					color: appearance.color,
+					status,
+					priority,
+					startDate,
+					dueDate,
+					leadId: leadId || null,
+					memberIds,
+					tags: [],
+				},
+			},
+			{
+				onSuccess: () => {
+					setProjectName("");
+					setStatus("PLANNED");
+					setPriority("MEDIUM");
+					setStartDate("");
+					setDueDate("");
+					setLeadId("");
+					setMemberIds([]);
+
+					setAppearance({
+						icon: "RiFolderLine",
+						color: "#9B72F2",
+						kind: "icon",
+					});
+
+					onOpenChange(false);
+				},
+			},
+		);
 	}
 
 	return (
@@ -153,7 +152,7 @@ export function CreateProjectDialog({
 			}}
 		>
 			<DialogContent
-				className="bg-secondary text-secondary-foreground sm:max-w-[min(46rem,calc(100%-2rem))]"
+				className={creationDialogClassName}
 				showCloseButton
 				aria-describedby={undefined}
 			>
@@ -172,7 +171,10 @@ export function CreateProjectDialog({
 					</DialogTitle>
 				</DialogHeader>
 
-				<form className="grid min-w-0 gap-4" onSubmit={handleSubmit}>
+				<form
+					className="flex min-w-0 flex-col gap-4"
+					onSubmit={handleSubmit}
+				>
 					<ProjectAppearancePicker
 						value={appearance}
 						onChange={setAppearance}
@@ -372,7 +374,7 @@ export function CreateProjectDialog({
 							{createProjectMutation.error.message}
 						</p>
 					)}
-					<DialogFooter>
+					<DialogFooter className="mt-auto">
 						<Button
 							type="submit"
 							disabled={

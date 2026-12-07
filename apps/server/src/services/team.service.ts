@@ -8,6 +8,7 @@ export async function createTeam(
 	projectId: string,
 	icon?: string,
 	color?: string,
+	{ leadId, memberIds = [] }: { leadId?: string; memberIds?: string[] } = {},
 ) {
 	const membership = await prisma.workspaceMember.findUnique({
 		where: {
@@ -32,6 +33,20 @@ export async function createTeam(
 			throw new Error("Project not found in this workspace");
 		}
 
+		const selectedIds = [
+			...new Set(leadId ? [...memberIds, leadId] : memberIds),
+		].filter((id) => id !== userId);
+
+		if (selectedIds.length > 0) {
+			const matchingMembers = await tx.workspaceMember.count({
+				where: { workspaceId, userId: { in: selectedIds } },
+			});
+
+			if (matchingMembers !== selectedIds.length) {
+				throw new Error("Some users are not members of the workspace");
+			}
+		}
+
 		const newTeam = await tx.team.create({
 			data: {
 				name: name.trim(),
@@ -42,12 +57,12 @@ export async function createTeam(
 			},
 		});
 
-		await tx.teamMember.create({
-			data: {
+		await tx.teamMember.createMany({
+			data: [userId, ...selectedIds].map((id) => ({
 				teamId: newTeam.id,
-				userId,
-				role: "ADMIN",
-			},
+				userId: id,
+				role: id === userId || id === leadId ? "ADMIN" : "MEMBER",
+			})),
 		});
 
 		return newTeam;

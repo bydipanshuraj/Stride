@@ -1,6 +1,7 @@
 import {
 	addTeamMembers,
 	createTeam,
+	type CreateTeamInput,
 	deleteTeam,
 	getTeamById,
 	getTeamMembers,
@@ -51,13 +52,7 @@ export function useCreateTeam(workspaceId: string) {
 	const queryClient = useQueryClient();
 
 	return useMutation({
-		mutationFn: (input: {
-			projectId: string;
-			name: string;
-			identifier: string;
-			icon?: string;
-			color?: string;
-		}) => createTeam(workspaceId, input),
+		mutationFn: (input: CreateTeamInput) => createTeam(workspaceId, input),
 
 		onSuccess: () => {
 			return queryClient.invalidateQueries({

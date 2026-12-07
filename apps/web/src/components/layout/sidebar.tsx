@@ -1,4 +1,6 @@
-import { Suspense, type ReactNode } from "react";
+"use client";
+import { useParams } from "next/navigation";
+import { Suspense, useState, type ReactNode } from "react";
 
 import { SidebarItem } from "./sidebar-item";
 import { SidebarProfile } from "./sidebar-profile";
@@ -14,13 +16,20 @@ import {
 	RiQuestionLine,
 	RiArrowRightSLine,
 	RiAddLine,
+	RiWechat2Fill,
+	RiDashboard2Line,
+	RiDashboardLine,
 } from "react-icons/ri";
 import ProjectSwitcher from "../project/project-switcher";
+import { DropdownMenuItem } from "../ui/dropdown-menu";
+import { Button } from "../ui/button";
+import { CreateTeamDialog } from "../team/create-team-dialog";
 
 type SidebarProps = {
 	counts?: {
 		inbox?: number;
 		myIssues?: number;
+		chats?: number;
 	};
 	user?: {
 		name: string;
@@ -30,6 +39,9 @@ type SidebarProps = {
 };
 
 export function Sidebar({ counts }: SidebarProps) {
+	const { projectId } = useParams<{ projectId?: string }>();
+	const [openTeams, setOpenTeams] = useState(false);
+
 	return (
 		<Suspense
 			fallback={
@@ -61,15 +73,21 @@ export function Sidebar({ counts }: SidebarProps) {
 							href="/my-issues"
 							count={counts?.myIssues}
 						/>
+
+						<SidebarItem
+							icon={<RiWechat2Fill />}
+							label="Chats"
+							href="/chat"
+							count={counts?.chats}
+						/>
 					</nav>
 
-					<SidebarSection title="Workspace">
+					<SidebarSection title="project">
 						<SidebarItem
-							icon={<RiStackLine />}
-							label="Projects"
-							href="/projects"
+							icon={<RiDashboardLine />}
+							label="Overview"
+							href="/overview"
 						/>
-
 						<SidebarItem
 							icon={<RiCircleLine />}
 							label="Issues"
@@ -78,12 +96,6 @@ export function Sidebar({ counts }: SidebarProps) {
 
 						<SidebarItem
 							icon={<RiTeamLine />}
-							label="Teams"
-							href="/teams"
-						/>
-
-						<SidebarItem
-							icon={<RiGroupLine />}
 							label="Members"
 							href="/members"
 						/>
@@ -92,11 +104,16 @@ export function Sidebar({ counts }: SidebarProps) {
 					<SidebarSection title="Your teams">
 						<SidebarTeams />
 
-						<SidebarItem
-							icon={<RiAddLine />}
-							label="Create team"
-							href="/settings/teams/new"
-						/>
+						<Button
+							type="button"
+							variant="ghost"
+							disabled={!projectId}
+							onClick={() => setOpenTeams(true)}
+							className="h-8 w-full justify-start gap-1.5 px-2 text-[15px] font-normal text-muted-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-foreground"
+						>
+							<RiAddLine className="size-4" />
+							Create team
+						</Button>
 					</SidebarSection>
 				</div>
 
@@ -110,6 +127,13 @@ export function Sidebar({ counts }: SidebarProps) {
 					<SidebarProfile />
 				</div>
 			</aside>
+			{openTeams && projectId && (
+				<CreateTeamDialog
+					key={projectId}
+					open={openTeams}
+					onOpenChange={setOpenTeams}
+				/>
+			)}
 		</Suspense>
 	);
 }

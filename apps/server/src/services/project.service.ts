@@ -9,8 +9,8 @@ export async function createProject(
 	description: string | null,
 	icon: string,
 	color: string,
-	leadId: string | null,
-	memberIds: string[],
+	leadId: string | null | undefined,
+	memberIds: string[] | undefined,
 	status: "PLANNED" | "ACTIVE" | "ON_HOLD" | "COMPLETED" | "CANCELLED",
 	priority: "LOW" | "MEDIUM" | "HIGH" | "URGENT",
 	tags: string[],
@@ -32,7 +32,7 @@ export async function createProject(
 
 	const selectedLeadId = leadId ?? userId;
 
-	const allMemberIds = [userId, selectedLeadId, ...memberIds];
+	const allMemberIds = [userId, selectedLeadId, ...(memberIds ?? [])];
 
 	const uniqueMemberIds = [...new Set(allMemberIds)];
 

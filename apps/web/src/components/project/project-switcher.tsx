@@ -20,14 +20,26 @@ import {
 	RiCheckLine,
 	RiAddLine,
 	RiSettings3Line,
+	RiSearchLine,
+	RiUserAddLine,
 } from "react-icons/ri";
 import { CreateProjectDialog } from "./create-project-dialog";
 import { useState } from "react";
 
+export function ProjectSwitcherSkeleton() {
+	return (
+		<div
+			role="status"
+			aria-label="Loading projects"
+			className="h-8 w-36 animate-pulse rounded-md bg-sidebar-accent"
+		/>
+	);
+}
+
 export default function ProjectSwitcher() {
 	const { workspaceSlug, projectId } = useParams<{
 		workspaceSlug: string;
-		projectId?: string;
+		projectId: string;
 	}>();
 
 	const [createProjectOpen, setCreateProjectOpen] = useState(false);
@@ -41,9 +53,7 @@ export default function ProjectSwitcher() {
 	const activeProject = projects.find((project) => project.id === projectId);
 
 	if (isLoading) {
-		return (
-			<div className="h-8 min-w-0 flex-1 animate-pulse rounded-md bg-sidebar-accent" />
-		);
+		return <ProjectSwitcherSkeleton />;
 	}
 
 	if (isError) {
@@ -55,7 +65,7 @@ export default function ProjectSwitcher() {
 	}
 
 	return (
-		<>
+		<div className="flex w-full min-w-0 items-center gap-1">
 			<DropdownMenu
 				modal={false}
 				open={dropdownOpen}
@@ -71,7 +81,7 @@ export default function ProjectSwitcher() {
 					<Button
 						type="button"
 						variant="ghost"
-						className="h-8 min-w-0 flex-1 justify-start gap-2 px-2 hover:bg-sidebar-accent/60 data-open:bg-sidebar-accent focus-visible:ring-0"
+						className="h-8 min-w-0  justify-start gap-2 px-2 hover:bg-sidebar-accent/60 data-open:bg-sidebar-accent focus-visible:ring-0"
 					>
 						<EntityIcon
 							icon={activeProject?.icon}
@@ -79,11 +89,11 @@ export default function ProjectSwitcher() {
 							className="size-5"
 						/>
 
-						<span className="flex-1 truncate text-left text-sm font-medium">
+						<span className=" truncate text-left text-sm font-medium">
 							{activeProject?.name ??
 								(projects.length === 0
 									? "No projects"
-									: "Loading...")}
+									: "Select project")}
 						</span>
 
 						<RiExpandUpDownLine className="size-4 shrink-0 text-muted-foreground" />
@@ -101,7 +111,7 @@ export default function ProjectSwitcher() {
 						return (
 							<DropdownMenuItem key={project.id} asChild>
 								<Link
-									href={`/${workspaceSlug}/projects/${project.id}`}
+									href={`/${encodeURIComponent(workspaceSlug)}/projects/${encodeURIComponent(project.id)}`}
 									aria-current={isActive ? "page" : undefined}
 									className="flex items-center gap-2"
 								>
@@ -146,10 +156,31 @@ export default function ProjectSwitcher() {
 					)}
 				</DropdownMenuContent>
 			</DropdownMenu>
+			<div className="flex ml-auto gap-0.5 shrink-0 items-centere ">
+				<Button
+					type="button"
+					variant="ghost"
+					size="icon"
+					className="size-8 shrink-0 text-muted-foreground hover:text-foreground group"
+					aria-label="Search"
+				>
+					<RiSearchLine className="size-4 transition-transform duration-700 ease-in-out group-hover:transform-[rotate3d(1,1,0,360deg)]" />
+				</Button>
+
+				<Button
+					type="button"
+					variant="ghost"
+					size="icon"
+					className="size-8 shrink-0 text-muted-foreground hover:text-foreground"
+					aria-label="Invite project members"
+				>
+					<RiUserAddLine className="size-4" />
+				</Button>
+			</div>
 			<CreateProjectDialog
 				open={createProjectOpen}
 				onOpenChange={setCreateProjectOpen}
 			/>
-		</>
+		</div>
 	);
 }

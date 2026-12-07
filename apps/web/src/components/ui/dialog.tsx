@@ -7,6 +7,9 @@ import { RiCloseLine } from "react-icons/ri";
 
 import { Button } from "@/components/ui/button";
 
+export const creationDialogClassName =
+	"h-[min(26rem,calc(100dvh-2rem))] grid-rows-[auto_1fr] bg-secondary text-secondary-foreground sm:max-w-[min(46rem,calc(100%-2rem))]";
+
 function Dialog({
 	...props
 }: React.ComponentProps<typeof DialogPrimitive.Root>) {
