@@ -41,6 +41,7 @@ export type CreateProjectInput = Pick<
 	| "dueDate"
 	| "tags"
 > & {
+	description?: Project["description"];
 	leadId: string | null;
 	memberIds: string[];
 };

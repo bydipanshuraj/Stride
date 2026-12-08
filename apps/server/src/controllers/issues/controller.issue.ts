@@ -59,6 +59,11 @@ const issueFields = {
 
 const createIssueSchema = z.object({
 	...issueFields,
+	teamId: z
+		.string({ error: "Invalid team ID" })
+		.trim()
+		.min(1, "Invalid team ID")
+		.nullish(),
 	title: z
 		.string({ error: "Issue title is required" })
 		.trim()
@@ -107,6 +112,7 @@ export async function postIssue(req: Request, res: Response) {
 			});
 		}
 		const {
+			teamId,
 			title,
 			description,
 			priority,
@@ -128,6 +134,7 @@ export async function postIssue(req: Request, res: Response) {
 			dueDate ?? null,
 			type ?? IssueType.TASK,
 			labels ?? [],
+			teamId ?? null,
 		);
 
 		return res.status(201).json({
@@ -139,6 +146,11 @@ export async function postIssue(req: Request, res: Response) {
 		console.error("Failed to create issue:", error);
 
 		if (error instanceof Error) {
+			if (error.message === "Team does not belong to this project") {
+				return res
+					.status(400)
+					.json({ success: false, message: error.message });
+			}
 			if (error.message === "Project not found") {
 				return res.status(404).json({
 					success: false,

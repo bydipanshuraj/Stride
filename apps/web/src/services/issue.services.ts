@@ -47,9 +47,10 @@ export async function updateIssueStatus(
 export type CreateIssueInput = {
 	title: string;
 	description: string;
-	type: string;
+	type: Issue["type"];
 	status: Issue["status"];
-	priority: string;
+	priority: Issue["priority"];
+	teamId?: string | null;
 	assigneeId: string | null;
 	dueDate: string | null;
 	labels: string[];

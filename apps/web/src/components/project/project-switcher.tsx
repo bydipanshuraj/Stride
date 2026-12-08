@@ -81,7 +81,7 @@ export default function ProjectSwitcher() {
 					<Button
 						type="button"
 						variant="ghost"
-						className="h-8 min-w-0  justify-start gap-2 px-2 hover:bg-sidebar-accent/60 data-open:bg-sidebar-accent focus-visible:ring-0"
+						className="flex-1 shrink overflow-hidden h-8 min-w-0  justify-start gap-2 px-2 hover:bg-sidebar-accent/60 data-open:bg-sidebar-accent focus-visible:ring-0"
 					>
 						<EntityIcon
 							icon={activeProject?.icon}
@@ -89,7 +89,7 @@ export default function ProjectSwitcher() {
 							className="size-5"
 						/>
 
-						<span className=" truncate text-left text-sm font-medium">
+						<span className="min-w-0 flex-1 truncate text-left text-sm font-medium">
 							{activeProject?.name ??
 								(projects.length === 0
 									? "No projects"

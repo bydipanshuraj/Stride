@@ -1,11 +1,10 @@
-"use client";
-
 import { ProjectAppearancePicker } from "@/components/appearance/project-appearance-picker";
 import { useProject } from "@/hooks/use-project";
 import { useCreateTeam } from "@/hooks/use-teams";
 import { useUser } from "@/hooks/use-user";
 import { useWorkspace, useWorkspaceMembers } from "@/hooks/use-workspace";
-import { ChevronRight, UserRound, UsersRound } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { ChevronRight } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useId, useState, type SubmitEvent } from "react";
 import { Button } from "../ui/button";
@@ -17,15 +16,7 @@ import {
 	DialogTitle,
 	creationDialogClassName,
 } from "../ui/dialog";
-import {
-	DropdownMenu,
-	DropdownMenuCheckboxItem,
-	DropdownMenuContent,
-	DropdownMenuLabel,
-	DropdownMenuRadioGroup,
-	DropdownMenuRadioItem,
-	DropdownMenuTrigger,
-} from "../ui/dropdown-menu";
+import { PersonField } from "@/components/shared/form-fields/person-field";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 
@@ -71,7 +62,6 @@ export function CreateTeamDialog({
 			.toUpperCase()
 			.replace(/[^A-Z0-9]/g, "")
 			.slice(0, 3);
-	const lead = workspaceMembers.find(({ userId }) => userId === leadId)?.user;
 	const canSubmit = Boolean(
 		workspace &&
 		projectId &&
@@ -106,7 +96,7 @@ export function CreateTeamDialog({
 			}}
 		>
 			<DialogContent
-				className={creationDialogClassName}
+				className={cn(creationDialogClassName, "h-auto")}
 				showCloseButton
 				aria-describedby={undefined}
 			>
@@ -144,7 +134,7 @@ export function CreateTeamDialog({
 						className="h-12 border-0 bg-transparent text-xl font-semibold shadow-none md:text-xl"
 					/>
 
-					<div className="grid gap-1.5">
+					<div className="grid gap-1.5 ml-2">
 						<Label htmlFor={identifierId}>Identifier</Label>
 						<Input
 							id={identifierId}
@@ -170,117 +160,29 @@ export function CreateTeamDialog({
 						</span>
 					</div>
 
-					<div className="flex flex-wrap gap-2">
-						<DropdownMenu>
-							<DropdownMenuTrigger asChild>
-								<Button
-									type="button"
-									variant="outline"
-									size="sm"
-									aria-label={
-										lead
-											? `Team lead: ${lead.name}`
-											: "Team lead"
-									}
-								>
-									<UserRound aria-hidden="true" />
-									<span className="max-w-40 truncate">
-										{lead?.name ?? "Lead"}
-									</span>
-								</Button>
-							</DropdownMenuTrigger>
-							<DropdownMenuContent className="w-64">
-								<DropdownMenuLabel>
-									Team lead (admin)
-								</DropdownMenuLabel>
-								<DropdownMenuRadioGroup
-									value={leadId}
-									onValueChange={(id) => {
-										setLeadId(id);
-										setMemberIds((ids) =>
-											ids.filter(
-												(memberId) => memberId !== id,
-											),
-										);
-									}}
-								>
-									<DropdownMenuRadioItem value="">
-										Default to me
-									</DropdownMenuRadioItem>
-									{workspaceMembers.map(
-										({ userId, user }) => (
-											<DropdownMenuRadioItem
-												key={userId}
-												value={userId}
-												textValue={user.name}
-											>
-												<span className="truncate">
-													{user.name}
-												</span>
-											</DropdownMenuRadioItem>
-										),
-									)}
-								</DropdownMenuRadioGroup>
-							</DropdownMenuContent>
-						</DropdownMenu>
-
-						<DropdownMenu>
-							<DropdownMenuTrigger asChild>
-								<Button
-									type="button"
-									variant="outline"
-									size="sm"
-								>
-									<UsersRound aria-hidden="true" />
-									{memberIds.length
-										? `${memberIds.length} selected`
-										: "Members"}
-								</Button>
-							</DropdownMenuTrigger>
-							<DropdownMenuContent className="w-64">
-								<DropdownMenuLabel>
-									Team members
-								</DropdownMenuLabel>
-								{workspaceMembers
-									.filter(({ userId }) => userId !== leadId)
-									.map(({ userId, user }) => (
-										<DropdownMenuCheckboxItem
-											key={userId}
-											textValue={user.name}
-											checked={memberIds.includes(userId)}
-											disabled={
-												memberIds.length >= 100 &&
-												!memberIds.includes(userId)
-											}
-											onSelect={(event) =>
-												event.preventDefault()
-											}
-											onCheckedChange={(checked) =>
-												setMemberIds((ids) =>
-													checked
-														? [...ids, userId]
-														: ids.filter(
-																(id) =>
-																	id !==
-																	userId,
-															),
-												)
-											}
-										>
-											<span className="min-w-0">
-												<span className="block truncate">
-													{user.name}
-												</span>
-												{user.email && (
-													<span className="block truncate text-xs text-muted-foreground">
-														{user.email}
-													</span>
-												)}
-											</span>
-										</DropdownMenuCheckboxItem>
-									))}
-							</DropdownMenuContent>
-						</DropdownMenu>
+					<div className="flex flex-wrap gap-3 border-b border-border pb-3 ml-2">
+						<PersonField
+							label="Lead"
+							people={workspaceMembers.map(({ user }) => user)}
+							value={leadId}
+							onChange={(id) => {
+								setLeadId(id);
+								setMemberIds((ids) =>
+									ids.filter((memberId) => memberId !== id),
+								);
+							}}
+							emptyLabel="Default to me"
+						/>
+						<PersonField
+							multiple
+							label="Members"
+							people={workspaceMembers
+								.filter(({ userId }) => userId !== leadId)
+								.map(({ user }) => user)}
+							value={memberIds}
+							onChange={setMemberIds}
+							limit={100}
+						/>
 					</div>
 
 					{memberQuery.isPending && (
@@ -307,7 +209,7 @@ export function CreateTeamDialog({
 						</p>
 					)}
 
-					<DialogFooter className="mt-auto">
+					<DialogFooter className="border-0 pt-0">
 						<Button
 							type="submit"
 							disabled={!canSubmit || createTeam.isPending}

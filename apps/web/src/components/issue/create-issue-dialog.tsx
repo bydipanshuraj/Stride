@@ -1,0 +1,268 @@
+"use client";
+
+import { DateField } from "@/components/shared/form-fields/date-field";
+import {
+	OptionField,
+	type FieldOption,
+} from "@/components/shared/form-fields/option-field";
+import { PersonField } from "@/components/shared/form-fields/person-field";
+import { Button } from "@/components/ui/button";
+import {
+	Dialog,
+	DialogContent,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+	creationDialogClassName,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { priorityConfig } from "@/constants/project-config";
+import { useCreateIssue } from "@/hooks/use-issues";
+import { useProject } from "@/hooks/use-project";
+import { useTeams } from "@/hooks/use-teams";
+import { cn } from "@/lib/utils";
+import type { Issue } from "@/types/issue";
+import {
+	Bug,
+	ChevronRight,
+	Circle,
+	CircleCheck,
+	CircleDashed,
+	CircleDot,
+	ClipboardCheck,
+	ListTodo,
+	Sparkles,
+	UsersRound,
+	Wrench,
+} from "lucide-react";
+import { useParams } from "next/navigation";
+import { useState, type SubmitEvent } from "react";
+
+const statuses = {
+	BACKLOG: { label: "Backlog", Icon: CircleDashed },
+	TO_DO: { label: "To do", Icon: Circle },
+	IN_PROGRESS: { label: "In progress", Icon: CircleDot },
+	REVIEW: { label: "Review", Icon: ClipboardCheck },
+	DONE: { label: "Done", Icon: CircleCheck },
+} satisfies Record<Issue["status"], FieldOption>;
+
+const types = {
+	TASK: { label: "Task", Icon: ListTodo },
+	BUG: { label: "Bug", Icon: Bug },
+	FEATURE: { label: "Feature", Icon: Sparkles },
+	IMPROVEMENT: { label: "Improvement", Icon: Wrench },
+} satisfies Record<Issue["type"], FieldOption>;
+
+type IssueDialogBoxProps = {
+	open: boolean;
+	onOpenChange: (open: boolean) => void;
+};
+
+export default function IssueDialogBox({
+	open,
+	onOpenChange,
+}: IssueDialogBoxProps) {
+	const { projectId } = useParams<{ projectId: string }>();
+	const { data: project, isError: projectFailed } = useProject(projectId);
+	const teamsQuery = useTeams(project?.workspaceId ?? "");
+	const createIssue = useCreateIssue(projectId);
+	const [title, setTitle] = useState("");
+	const [description, setDescription] = useState("");
+	const [status, setStatus] = useState<Issue["status"]>("TO_DO");
+	const [priority, setPriority] = useState<Issue["priority"]>("MEDIUM");
+	const [type, setType] = useState<Issue["type"]>("TASK");
+	const [teamId, setTeamId] = useState("");
+	const [assigneeId, setAssigneeId] = useState("");
+	const [dueDate, setDueDate] = useState("");
+	const [labels, setLabels] = useState("");
+	const teams =
+		teamsQuery.data?.filter((team) => team.projectId === projectId) ?? [];
+	const teamOptions: Record<string, FieldOption> = {
+		"": { label: "Team", Icon: UsersRound },
+		...Object.fromEntries(
+			teams.map((team) => [
+				team.id,
+				{ label: team.name, Icon: UsersRound },
+			]),
+		),
+	};
+
+	function close() {
+		setTitle("");
+		setDescription("");
+		setStatus("TO_DO");
+		setPriority("MEDIUM");
+		setType("TASK");
+		setTeamId("");
+		setAssigneeId("");
+		setDueDate("");
+		setLabels("");
+		createIssue.reset();
+		onOpenChange(false);
+	}
+
+	function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+		event.preventDefault();
+		if (!project || !title.trim() || createIssue.isPending) return;
+
+		createIssue.mutate(
+			{
+				title: title.trim(),
+				description: description.trim(),
+				status,
+				priority,
+				type,
+				teamId: teamId || null,
+				assigneeId: assigneeId || null,
+				dueDate: dueDate || null,
+				labels: [
+					...new Set(
+						labels
+							.split(",")
+							.map((label) => label.trim())
+							.filter(Boolean),
+					),
+				],
+			},
+			{ onSuccess: close },
+		);
+	}
+
+	return (
+		<Dialog
+			open={open}
+			onOpenChange={(nextOpen) => {
+				if (nextOpen) onOpenChange(true);
+				else if (!createIssue.isPending) close();
+			}}
+		>
+			<DialogContent
+				className={cn(creationDialogClassName, "h-auto")}
+				showCloseButton
+				aria-describedby={undefined}
+			>
+				<DialogHeader>
+					<DialogTitle className="flex min-w-0 items-center gap-2">
+						<span className="max-w-[45%] truncate text-muted-foreground">
+							{project?.name ?? "Project"}
+						</span>
+						<ChevronRight
+							className="size-4 shrink-0 text-muted-foreground"
+							aria-hidden="true"
+						/>
+						<span className="truncate">
+							{title.trim() || "New issue"}
+						</span>
+					</DialogTitle>
+				</DialogHeader>
+
+				<form
+					className="flex min-w-0 flex-col gap-4"
+					onSubmit={handleSubmit}
+				>
+					<Input
+						name="title"
+						placeholder="Issue title"
+						aria-label="Issue title"
+						value={title}
+						onChange={(event) => setTitle(event.target.value)}
+						maxLength={100}
+						required
+						className="h-12 border-0 bg-transparent text-xl font-semibold shadow-none md:text-xl"
+					/>
+					<textarea
+						name="description"
+						placeholder="Add description (optional)"
+						aria-label="Issue description"
+						value={description}
+						onChange={(event) => setDescription(event.target.value)}
+						className="h-12.5 w-full resize-none rounded-md border-0 bg-transparent px-3 py-2 text-sm text-foreground outline-none focus-visible:ring-1 focus-visible:ring-ring/50"
+					/>
+					<div className="flex min-w-0 flex-wrap items-center gap-2 px-3">
+						<OptionField
+							label="Status"
+							options={statuses}
+							value={status}
+							onChange={setStatus}
+						/>
+						<OptionField
+							label="Priority"
+							options={priorityConfig}
+							value={priority}
+							onChange={setPriority}
+						/>
+						<OptionField
+							label="Type"
+							options={types}
+							value={type}
+							onChange={setType}
+						/>
+						<OptionField
+							label="Team"
+							options={teamOptions}
+							value={teamId}
+							onChange={setTeamId}
+						/>
+						<PersonField
+							label="Assignee"
+							people={
+								project?.members.map(({ user }) => user) ?? []
+							}
+							value={assigneeId}
+							onChange={setAssigneeId}
+							emptyLabel="Unassigned"
+						/>
+						<DateField
+							label="Due date"
+							value={dueDate}
+							onChange={setDueDate}
+						/>
+					</div>
+					<Input
+						aria-label="Issue labels"
+						placeholder="Labels, separated by commas (optional)"
+						value={labels}
+						onChange={(event) => setLabels(event.target.value)}
+					/>
+					{!project && !projectFailed && (
+						<p
+							role="status"
+							className="text-sm text-muted-foreground"
+						>
+							Loading project…
+						</p>
+					)}
+					{projectFailed && (
+						<p role="alert" className="text-sm text-destructive">
+							Couldn’t load this project.
+						</p>
+					)}
+					{project && teamsQuery.isError && (
+						<p role="alert" className="text-xs text-destructive">
+							Couldn’t load project teams.
+						</p>
+					)}
+					{createIssue.isError && (
+						<p role="alert" className="text-sm text-destructive">
+							{createIssue.error.message}
+						</p>
+					)}
+					<DialogFooter>
+						<Button
+							type="submit"
+							disabled={
+								!project ||
+								!title.trim() ||
+								createIssue.isPending
+							}
+						>
+							{createIssue.isPending
+								? "Creating…"
+								: "Create issue"}
+						</Button>
+					</DialogFooter>
+				</form>
+			</DialogContent>
+		</Dialog>
+	);
+}

@@ -21,7 +21,6 @@ import {
 	RiDashboardLine,
 } from "react-icons/ri";
 import ProjectSwitcher from "../project/project-switcher";
-import { DropdownMenuItem } from "../ui/dropdown-menu";
 import { Button } from "../ui/button";
 import { CreateTeamDialog } from "../team/create-team-dialog";
 
@@ -88,11 +87,13 @@ export function Sidebar({ counts }: SidebarProps) {
 							label="Overview"
 							href="/overview"
 						/>
-						<SidebarItem
-							icon={<RiCircleLine />}
-							label="Issues"
-							href="/issues"
-						/>
+						{projectId && (
+							<SidebarItem
+								icon={<RiCircleLine />}
+								label="Issues"
+								href={`/projects/${encodeURIComponent(projectId)}/issues`}
+							/>
+						)}
 
 						<SidebarItem
 							icon={<RiTeamLine />}

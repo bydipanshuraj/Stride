@@ -30,11 +30,10 @@ export function useCreateIssue(projectId: string) {
 	return useMutation({
 		mutationFn: (input: CreateIssueInput) => createIssue(projectId, input),
 
-		onSuccess: (newIssue) => {
-			queryClient.setQueryData<Issue[]>(
-				["issues", projectId],
-				(old = []) => [...old, newIssue],
-			);
+		onSuccess: () => {
+			void queryClient.invalidateQueries({
+				queryKey: ["issues", projectId],
+			});
 		},
 	});
 }

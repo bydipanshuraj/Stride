@@ -16,6 +16,7 @@ export async function createIssue(
 	dueDate: string | null,
 	type: IssueType,
 	labels: string[],
+	teamId: string | null = null,
 ) {
 	if (!createdById) {
 		throw new Error("User is not authenticated");
@@ -77,6 +78,14 @@ export async function createIssue(
 	}
 
 	const issue = await prisma.$transaction(async (tsx) => {
+		if (teamId) {
+			const team = await tsx.team.findUnique({
+				where: { id: teamId, projectId },
+				select: { id: true },
+			});
+			if (!team) throw new Error("Team does not belong to this project");
+		}
+
 		const updatedProject = await tsx.project.update({
 			where: {
 				id: projectId,
@@ -96,6 +105,7 @@ export async function createIssue(
 				title,
 				description,
 				projectId: project.id,
+				teamId,
 				createdById,
 				dueDate: dueDate ? new Date(dueDate) : null,
 				assigneeId,

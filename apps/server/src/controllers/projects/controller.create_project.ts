@@ -15,7 +15,8 @@ const createProjectSchema = z
 		name: z
 			.string({ error: "Project name is required" })
 			.trim()
-			.min(1, "Project name is required"),
+			.min(1, "Project name is required")
+			.max(80, "Project name must be 80 characters or fewer"),
 		description: z
 			.string({ error: "Description must be a string" })
 			.nullish(),
