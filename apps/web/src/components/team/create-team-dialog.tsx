@@ -1,10 +1,9 @@
+import { CreationDialogTitle } from "@/components/shared/creation-dialog-title";
 import { ProjectAppearancePicker } from "@/components/appearance/project-appearance-picker";
 import { useProject } from "@/hooks/use-project";
 import { useCreateTeam } from "@/hooks/use-teams";
 import { useUser } from "@/hooks/use-user";
 import { useWorkspace, useWorkspaceMembers } from "@/hooks/use-workspace";
-import { cn } from "@/lib/utils";
-import { ChevronRight } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useId, useState, type SubmitEvent } from "react";
 import { Button } from "../ui/button";
@@ -13,7 +12,6 @@ import {
 	DialogContent,
 	DialogFooter,
 	DialogHeader,
-	DialogTitle,
 	creationDialogClassName,
 } from "../ui/dialog";
 import { PersonField } from "@/components/shared/form-fields/person-field";
@@ -96,23 +94,17 @@ export function CreateTeamDialog({
 			}}
 		>
 			<DialogContent
-				className={cn(creationDialogClassName, "h-auto")}
+				className={creationDialogClassName}
 				showCloseButton
 				aria-describedby={undefined}
 			>
 				<DialogHeader>
-					<DialogTitle className="flex min-w-0 items-center gap-2">
-						<span className="min-w-0 max-w-[45%] truncate text-muted-foreground">
-							{project?.name ?? "Project"}
-						</span>
-						<ChevronRight
-							className="size-4 shrink-0 text-muted-foreground"
-							aria-hidden="true"
-						/>
-						<span className="min-w-0 truncate">
-							{teamName.trim() || "New team"}
-						</span>
-					</DialogTitle>
+					<CreationDialogTitle
+						workspace={workspace}
+						project={project ?? null}
+						name={teamName.trim() || "New team"}
+						appearance={appearance}
+					/>
 				</DialogHeader>
 
 				<form
@@ -209,7 +201,7 @@ export function CreateTeamDialog({
 						</p>
 					)}
 
-					<DialogFooter className="border-0 pt-0">
+					<DialogFooter className="mt-auto border-0 pt-0">
 						<Button
 							type="submit"
 							disabled={!canSubmit || createTeam.isPending}

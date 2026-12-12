@@ -1,5 +1,7 @@
 "use client";
 
+import { CreationDialogTitle } from "@/components/shared/creation-dialog-title";
+import { ProjectAppearancePicker } from "@/components/appearance/project-appearance-picker";
 import { DateField } from "@/components/shared/form-fields/date-field";
 import {
 	OptionField,
@@ -12,7 +14,6 @@ import {
 	DialogContent,
 	DialogFooter,
 	DialogHeader,
-	DialogTitle,
 	creationDialogClassName,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -20,11 +21,11 @@ import { priorityConfig } from "@/constants/project-config";
 import { useCreateIssue } from "@/hooks/use-issues";
 import { useProject } from "@/hooks/use-project";
 import { useTeams } from "@/hooks/use-teams";
-import { cn } from "@/lib/utils";
+import { useWorkspace } from "@/hooks/use-workspace";
+import { IssueTeamPicker } from "./issue-team-picker";
 import type { Issue } from "@/types/issue";
 import {
 	Bug,
-	ChevronRight,
 	Circle,
 	CircleCheck,
 	CircleDashed,
@@ -32,11 +33,16 @@ import {
 	ClipboardCheck,
 	ListTodo,
 	Sparkles,
-	UsersRound,
 	Wrench,
 } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useState, type SubmitEvent } from "react";
+
+const defaultAppearance = {
+	icon: "RiFolderLine",
+	color: "#9B72F2",
+	kind: "icon",
+} satisfies { icon: string; color: string; kind: "icon" | "emoji" };
 
 const statuses = {
 	BACKLOG: { label: "Backlog", Icon: CircleDashed },
@@ -62,7 +68,11 @@ export default function IssueDialogBox({
 	open,
 	onOpenChange,
 }: IssueDialogBoxProps) {
-	const { projectId } = useParams<{ projectId: string }>();
+	const { workspaceSlug, projectId } = useParams<{
+		workspaceSlug: string;
+		projectId: string;
+	}>();
+	const { data: workspace } = useWorkspace(workspaceSlug);
 	const { data: project, isError: projectFailed } = useProject(projectId);
 	const teamsQuery = useTeams(project?.workspaceId ?? "");
 	const createIssue = useCreateIssue(projectId);
@@ -73,19 +83,21 @@ export default function IssueDialogBox({
 	const [type, setType] = useState<Issue["type"]>("TASK");
 	const [teamId, setTeamId] = useState("");
 	const [assigneeId, setAssigneeId] = useState("");
+	const [startDate, setStartDate] = useState("");
 	const [dueDate, setDueDate] = useState("");
-	const [labels, setLabels] = useState("");
-	const teams =
-		teamsQuery.data?.filter((team) => team.projectId === projectId) ?? [];
-	const teamOptions: Record<string, FieldOption> = {
-		"": { label: "Team", Icon: UsersRound },
-		...Object.fromEntries(
-			teams.map((team) => [
-				team.id,
-				{ label: team.name, Icon: UsersRound },
-			]),
-		),
-	};
+	const [appearance, setAppearance] = useState<{
+		icon: string;
+		color: string;
+		kind: "icon" | "emoji";
+	}>(defaultAppearance);
+	const teams = (teamsQuery.data ?? [])
+		.filter((team) => team.projectId === projectId)
+		.sort(
+			(a, b) =>
+				a.createdAt.localeCompare(b.createdAt) ||
+				a.id.localeCompare(b.id),
+		);
+	const selectedTeam = teams.find((team) => team.id === teamId) ?? teams[0];
 
 	function close() {
 		setTitle("");
@@ -95,15 +107,17 @@ export default function IssueDialogBox({
 		setType("TASK");
 		setTeamId("");
 		setAssigneeId("");
+		setStartDate("");
 		setDueDate("");
-		setLabels("");
+		setAppearance(defaultAppearance);
 		createIssue.reset();
 		onOpenChange(false);
 	}
 
 	function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
 		event.preventDefault();
-		if (!project || !title.trim() || createIssue.isPending) return;
+		if (!project || !selectedTeam || !title.trim() || createIssue.isPending)
+			return;
 
 		createIssue.mutate(
 			{
@@ -112,17 +126,13 @@ export default function IssueDialogBox({
 				status,
 				priority,
 				type,
-				teamId: teamId || null,
+				teamId: selectedTeam.id,
 				assigneeId: assigneeId || null,
+				startDate: startDate || null,
 				dueDate: dueDate || null,
-				labels: [
-					...new Set(
-						labels
-							.split(",")
-							.map((label) => label.trim())
-							.filter(Boolean),
-					),
-				],
+				icon: appearance.icon,
+				color: appearance.color,
+				labels: [],
 			},
 			{ onSuccess: close },
 		);
@@ -137,29 +147,34 @@ export default function IssueDialogBox({
 			}}
 		>
 			<DialogContent
-				className={cn(creationDialogClassName, "h-auto")}
+				className={creationDialogClassName}
 				showCloseButton
 				aria-describedby={undefined}
 			>
 				<DialogHeader>
-					<DialogTitle className="flex min-w-0 items-center gap-2">
-						<span className="max-w-[45%] truncate text-muted-foreground">
-							{project?.name ?? "Project"}
-						</span>
-						<ChevronRight
-							className="size-4 shrink-0 text-muted-foreground"
-							aria-hidden="true"
-						/>
-						<span className="truncate">
-							{title.trim() || "New issue"}
-						</span>
-					</DialogTitle>
+					<CreationDialogTitle
+						workspace={workspace}
+						project={project ?? null}
+						name={title.trim() || "New issue"}
+						appearance={appearance}
+						middle={
+							<IssueTeamPicker
+								teams={teams}
+								selectedTeam={selectedTeam}
+								onChange={setTeamId}
+							/>
+						}
+					/>
 				</DialogHeader>
 
 				<form
 					className="flex min-w-0 flex-col gap-4"
 					onSubmit={handleSubmit}
 				>
+					<ProjectAppearancePicker
+						value={appearance}
+						onChange={setAppearance}
+					/>
 					<Input
 						name="title"
 						placeholder="Issue title"
@@ -197,12 +212,6 @@ export default function IssueDialogBox({
 							value={type}
 							onChange={setType}
 						/>
-						<OptionField
-							label="Team"
-							options={teamOptions}
-							value={teamId}
-							onChange={setTeamId}
-						/>
 						<PersonField
 							label="Assignee"
 							people={
@@ -213,17 +222,18 @@ export default function IssueDialogBox({
 							emptyLabel="Unassigned"
 						/>
 						<DateField
+							label="Start date"
+							value={startDate}
+							max={dueDate || undefined}
+							onChange={setStartDate}
+						/>
+						<DateField
 							label="Due date"
+							min={startDate || undefined}
 							value={dueDate}
 							onChange={setDueDate}
 						/>
 					</div>
-					<Input
-						aria-label="Issue labels"
-						placeholder="Labels, separated by commas (optional)"
-						value={labels}
-						onChange={(event) => setLabels(event.target.value)}
-					/>
 					{!project && !projectFailed && (
 						<p
 							role="status"
@@ -237,6 +247,15 @@ export default function IssueDialogBox({
 							Couldn’t load this project.
 						</p>
 					)}
+					{project && teamsQuery.isSuccess && teams.length === 0 && (
+						<p
+							className="text-sm text-muted-foreground"
+							role="status"
+						>
+							Create a team in this project before creating an
+							issue.
+						</p>
+					)}
 					{project && teamsQuery.isError && (
 						<p role="alert" className="text-xs text-destructive">
 							Couldn’t load project teams.
@@ -247,11 +266,12 @@ export default function IssueDialogBox({
 							{createIssue.error.message}
 						</p>
 					)}
-					<DialogFooter>
+					<DialogFooter className="mt-auto">
 						<Button
 							type="submit"
 							disabled={
 								!project ||
+								!selectedTeam ||
 								!title.trim() ||
 								createIssue.isPending
 							}

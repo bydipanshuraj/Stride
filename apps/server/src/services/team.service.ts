@@ -1,5 +1,14 @@
 import { prisma } from "@stride/database";
 
+export function defaultProjectTeam(creatorId: string) {
+	return {
+		name: "General",
+		identifier: "GEN",
+		icon: "RiTeamLine",
+		member: { create: { userId: creatorId, role: "ADMIN" as const } },
+	};
+}
+
 export async function createTeam(
 	name: string,
 	identifier: string,

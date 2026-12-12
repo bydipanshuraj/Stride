@@ -3,13 +3,11 @@ import {
 	DialogContent,
 	DialogFooter,
 	DialogHeader,
-	DialogTitle,
 	creationDialogClassName,
 } from "@/components/ui/dialog";
+import { CreationDialogTitle } from "@/components/shared/creation-dialog-title";
 import { ProjectAppearancePicker } from "@/components/appearance/project-appearance-picker";
 import { useWorkspace, useWorkspaceMembers } from "@/hooks/use-workspace";
-import { ChevronRight } from "lucide-react";
-import { cn } from "@/lib/utils";
 import { useParams } from "next/navigation";
 import { useState, type SubmitEvent } from "react";
 import { Input } from "../ui/input";
@@ -135,23 +133,16 @@ export function CreateProjectDialog({
 			}}
 		>
 			<DialogContent
-				className={cn(creationDialogClassName, "h-auto")}
+				className={creationDialogClassName}
 				showCloseButton
 				aria-describedby={undefined}
 			>
 				<DialogHeader>
-					<DialogTitle className="flex min-w-0 items-center gap-2">
-						<span className="min-w-0 max-w-[45%] truncate text-muted-foreground">
-							{workspace?.name ?? "Workspace"}
-						</span>
-						<ChevronRight
-							className="size-4 shrink-0 text-muted-foreground"
-							aria-hidden="true"
-						/>
-						<span className="min-w-0 truncate">
-							{projectName.trim() || "New project"}
-						</span>
-					</DialogTitle>
+					<CreationDialogTitle
+						workspace={workspace}
+						name={projectName.trim() || "New project"}
+						appearance={appearance}
+					/>
 				</DialogHeader>
 
 				<form
@@ -184,28 +175,24 @@ export function CreateProjectDialog({
 
 					<div className="flex min-w-0 flex-nowrap items-center justify-start gap-1 py-1 pr-1 pl-3 sm:gap-2">
 						<OptionField
-							compact
 							label="Status"
 							options={statusConfig}
 							value={status}
 							onChange={setStatus}
 						/>
 						<OptionField
-							compact
 							label="Priority"
 							options={priorityConfig}
 							value={priority}
 							onChange={setPriority}
 						/>
 						<DateField
-							compact
 							label="Start date"
 							value={startDate}
 							max={dueDate || undefined}
 							onChange={setStartDate}
 						/>
 						<DateField
-							compact
 							label="Due date"
 							value={dueDate}
 							min={startDate || undefined}
@@ -213,7 +200,6 @@ export function CreateProjectDialog({
 						/>
 
 						<PersonField
-							compact
 							label="Lead"
 							people={workspaceMembers.map(({ user }) => user)}
 							message={membersMessage}
@@ -222,7 +208,6 @@ export function CreateProjectDialog({
 							emptyLabel="Default to me"
 						/>
 						<PersonField
-							compact
 							multiple
 							label="Members"
 							people={workspaceMembers.map(({ user }) => user)}
@@ -241,7 +226,7 @@ export function CreateProjectDialog({
 							{createProjectMutation.error.message}
 						</p>
 					)}
-					<DialogFooter>
+					<DialogFooter className="mt-auto">
 						<Button
 							type="submit"
 							disabled={

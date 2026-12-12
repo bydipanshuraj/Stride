@@ -57,19 +57,47 @@ const issueFields = {
 		.nullish(),
 };
 
-const createIssueSchema = z.object({
-	...issueFields,
-	teamId: z
-		.string({ error: "Invalid team ID" })
-		.trim()
-		.min(1, "Invalid team ID")
-		.nullish(),
-	title: z
-		.string({ error: "Issue title is required" })
-		.trim()
-		.min(1, "Issue title is required"),
-	description: issueDescription.nullish(),
-});
+const createIssueSchema = z
+	.object({
+		...issueFields,
+		startDate: z
+			.string({ error: "Invalid start date" })
+			.trim()
+			.refine(
+				(value) => Number.isFinite(Date.parse(value)),
+				"Invalid start date",
+			)
+			.nullish(),
+		icon: z
+			.string({ error: "Invalid issue icon" })
+			.trim()
+			.min(1, "Invalid issue icon")
+			.max(100)
+			.nullish(),
+		color: z
+			.string({ error: "Invalid issue color" })
+			.regex(/^#[0-9A-Fa-f]{6}$/, "Invalid issue color")
+			.nullish(),
+		teamId: z
+			.string({ error: "Team is required" })
+			.trim()
+			.min(1, "Team is required"),
+		title: z
+			.string({ error: "Issue title is required" })
+			.trim()
+			.min(1, "Issue title is required"),
+		description: issueDescription.nullish(),
+	})
+	.refine(
+		({ startDate, dueDate }) =>
+			!startDate ||
+			!dueDate ||
+			Date.parse(startDate) <= Date.parse(dueDate),
+		{
+			message: "Due date cannot be earlier than start date",
+			path: ["dueDate"],
+		},
+	);
 
 const updateIssueSchema = z
 	.object({
@@ -121,6 +149,9 @@ export async function postIssue(req: Request, res: Response) {
 			labels,
 			assigneeId,
 			dueDate,
+			startDate,
+			icon,
+			color,
 		} = body.data;
 
 		const issue = await createIssue(
@@ -134,7 +165,8 @@ export async function postIssue(req: Request, res: Response) {
 			dueDate ?? null,
 			type ?? IssueType.TASK,
 			labels ?? [],
-			teamId ?? null,
+			teamId,
+			{ startDate, icon, color },
 		);
 
 		return res.status(201).json({

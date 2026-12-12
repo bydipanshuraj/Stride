@@ -1,4 +1,5 @@
 import { prisma } from "@stride/database";
+import { defaultProjectTeam } from "./team.service";
 import { getLogoSignedUrl } from "./r2.service";
 
 interface createWorkspaceProps {
@@ -47,6 +48,7 @@ export async function createWorkspace(input: createWorkspaceProps) {
 				key: normalizedProjectKey,
 				workspaceId: workspace.id,
 				leadId: userId,
+				teams: { create: defaultProjectTeam(userId) },
 			},
 		});
 

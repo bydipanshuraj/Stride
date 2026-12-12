@@ -1,4 +1,5 @@
 import { prisma } from "@stride/database";
+import { defaultProjectTeam } from "./team.service";
 import { Prisma } from "../../../../packages/database/generated/prisma/client";
 type ProjectHealth = "ON_TRACK" | "AT_RISK" | "OFF_TRACK";
 
@@ -91,6 +92,7 @@ export async function createProject(
 					members: {
 						create: projectMembers,
 					},
+					teams: { create: defaultProjectTeam(userId) },
 				},
 			});
 			break;

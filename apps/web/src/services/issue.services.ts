@@ -50,9 +50,12 @@ export type CreateIssueInput = {
 	type: Issue["type"];
 	status: Issue["status"];
 	priority: Issue["priority"];
-	teamId?: string | null;
+	teamId: string;
 	assigneeId: string | null;
+	startDate?: string | null;
 	dueDate: string | null;
+	icon?: string | null;
+	color?: string | null;
 	labels: string[];
 };
 

@@ -10,22 +10,16 @@ import {
 import { cn } from "@/lib/utils";
 import { CalendarDays } from "lucide-react";
 import { useRef } from "react";
-import {
-	activeFieldClass,
-	compactFieldClass,
-	fieldButtonClass,
-} from "./option-field";
+import { activeFieldClass, fieldButtonClass } from "./option-field";
 
 export function DateField({
 	label,
-	compact,
 	value,
 	min,
 	max,
 	onChange,
 }: {
 	label: string;
-	compact?: boolean;
 	value: string;
 	min?: string;
 	max?: string;
@@ -43,7 +37,7 @@ export function DateField({
 
 	return (
 		<Popover>
-			<div className={cn("relative min-w-0", compact && "max-sm:w-8")}>
+			<div className="relative min-w-0 max-sm:w-8">
 				<input
 					ref={dateInput}
 					type="date"
@@ -80,7 +74,6 @@ export function DateField({
 						}}
 						className={cn(
 							fieldButtonClass,
-							compact && compactFieldClass,
 							"w-full",
 							value && activeFieldClass,
 						)}

@@ -1,0 +1,4 @@
+ALTER TABLE "Issue"
+ADD COLUMN "startDate" TIMESTAMP(3),
+ADD COLUMN "icon" TEXT,
+ADD COLUMN "color" TEXT;

@@ -94,23 +94,25 @@ export function useProjects(slug: string) {
 	});
 }
 
-
 export function useCreateProject(workspaceSlug: string) {
-  const queryClient = useQueryClient();
+	const queryClient = useQueryClient();
 
-  return useMutation({
-    mutationFn: ({
-      workspaceId,
-      input,
-    }: {
-      workspaceId: string;
-      input: CreateProjectInput;
-    }) => createProject(workspaceId, input),
+	return useMutation({
+		mutationFn: ({
+			workspaceId,
+			input,
+		}: {
+			workspaceId: string;
+			input: CreateProjectInput;
+		}) => createProject(workspaceId, input),
 
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["workspace-projects", workspaceSlug],
-      });
-    },
-  });
+		onSuccess: (_result, { workspaceId }) => {
+			void queryClient.invalidateQueries({
+				queryKey: ["teams", workspaceId],
+			});
+			queryClient.invalidateQueries({
+				queryKey: ["workspace-projects", workspaceSlug],
+			});
+		},
+	});
 }

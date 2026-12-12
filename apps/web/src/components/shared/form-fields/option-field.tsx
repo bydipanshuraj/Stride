@@ -11,10 +11,8 @@ import { Check, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 
 export const fieldButtonClass =
-	"h-7 w-auto min-w-0 shrink rounded-xl border-0 bg-dialog px-2 hover:bg-card";
+	"h-7 w-auto min-w-0 shrink rounded-xl border-0 bg-dialog px-2 hover:bg-card max-sm:w-8 max-sm:justify-center max-sm:px-0 max-sm:[&>[data-field-label]]:hidden";
 export const activeFieldClass = "bg-primary/8 text-primary hover:bg-primary/15";
-export const compactFieldClass =
-	"max-sm:w-8 max-sm:justify-center max-sm:px-0 max-sm:[&>[data-field-label]]:hidden";
 
 export type FieldOption = {
 	label: string;
@@ -27,13 +25,11 @@ export function OptionField<T extends string>({
 	options,
 	value,
 	onChange,
-	compact,
 }: {
 	label: string;
 	options: Record<T, FieldOption>;
 	value: T;
 	onChange: (value: T) => void;
-	compact?: boolean;
 }) {
 	const [open, setOpen] = useState(false);
 	const selected = options[value];
@@ -48,11 +44,7 @@ export function OptionField<T extends string>({
 					size="sm"
 					aria-label={`${label}: ${selected?.label ?? label}`}
 					title={`${label}: ${selected?.label ?? label}`}
-					className={cn(
-						fieldButtonClass,
-						compact && compactFieldClass,
-						selected?.buttonClassName,
-					)}
+					className={cn(fieldButtonClass, selected?.buttonClassName)}
 				>
 					{SelectedIcon && (
 						<SelectedIcon className="size-3.5" aria-hidden="true" />

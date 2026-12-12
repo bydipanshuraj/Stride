@@ -19,7 +19,10 @@ export type Issue = {
 		id: string;
 		name: string;
 	} | null;
+	startDate: string | null;
 	dueDate: string | null;
+	icon: string | null;
+	color: string | null;
 	createdAt: string;
 	updatedAt: string;
 };

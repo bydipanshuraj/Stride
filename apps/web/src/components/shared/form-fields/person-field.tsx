@@ -10,11 +10,7 @@ import {
 import { cn } from "@/lib/utils";
 import { Check, UserRound, UsersRound } from "lucide-react";
 import { useState } from "react";
-import {
-	activeFieldClass,
-	compactFieldClass,
-	fieldButtonClass,
-} from "./option-field";
+import { activeFieldClass, fieldButtonClass } from "./option-field";
 
 type Person = {
 	id: string;
@@ -26,7 +22,6 @@ type PersonFieldProps = {
 	label: string;
 	people: Person[];
 	message?: string | null;
-	compact?: boolean;
 } & (
 	| {
 			multiple?: false;
@@ -65,7 +60,7 @@ function PersonAvatar({
 }
 
 export function PersonField(props: PersonFieldProps) {
-	const { label, people, message, compact } = props;
+	const { label, people, message } = props;
 	const [open, setOpen] = useState(false);
 	const ids = props.multiple ? props.value : [props.value];
 	const selectedPeople = people.filter(({ id }) => ids.includes(id));
@@ -99,7 +94,6 @@ export function PersonField(props: PersonFieldProps) {
 					title={selectionText || label}
 					className={cn(
 						fieldButtonClass,
-						compact && compactFieldClass,
 						"w-28",
 						first && activeFieldClass,
 					)}

@@ -165,7 +165,10 @@ model Issue {
   description String
   status      IssueStatus   @default(TO_DO)
   priority    IssuePriority @default(MEDIUM)
-  dueDate     DateTime?  
+  startDate   DateTime?
+  dueDate     DateTime?
+  icon        String?
+  color       String?
   type        IssueType  @default(TASK)
   labels      String[]
   number      Int?
