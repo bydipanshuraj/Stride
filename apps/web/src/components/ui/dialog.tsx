@@ -8,7 +8,7 @@ import { RiCloseLine } from "react-icons/ri";
 import { Button } from "@/components/ui/button";
 
 export const creationDialogClassName =
-	"h-[min(377px,calc(100dvh-2rem))] grid-rows-[auto_1fr] bg-secondary text-secondary-foreground sm:max-w-[min(46rem,calc(100%-2rem))]";
+	"h-[min(377px,calc(100dvh-2rem))] grid-rows-[auto_1fr] bg-secondary text-secondary-foreground has-[[data-slot=coss-date-popup]]:overflow-visible sm:max-w-[min(46rem,calc(100%-2rem))]";
 
 function Dialog({
 	...props
@@ -53,6 +53,7 @@ function DialogOverlay({
 function DialogContent({
 	className,
 	children,
+	onEscapeKeyDown,
 	showCloseButton = false,
 	...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
@@ -64,6 +65,19 @@ function DialogContent({
 
 			<DialogPrimitive.Content
 				data-slot="dialog-content"
+				onEscapeKeyDown={(event) => {
+					onEscapeKeyDown?.(event);
+					if (
+						event.target instanceof Element &&
+						event.target
+							.closest('[data-slot="dialog-content"]')
+							?.querySelector(
+								'[data-slot="coss-date-popup"][data-open]',
+							)
+					) {
+						event.preventDefault();
+					}
+				}}
 				className={cn(
 					"fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl border border-border bg-dialog p-5 text-sm text-popover-foreground duration-150 outline-none sm:max-w-md data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
 					className,

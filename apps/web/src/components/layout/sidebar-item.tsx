@@ -10,9 +10,16 @@ type SidebarItemProps = {
 	label: string;
 	href: string;
 	count?: number;
+	exact?: boolean;
 };
 
-export function SidebarItem({ icon, label, href, count }: SidebarItemProps) {
+export function SidebarItem({
+	icon,
+	label,
+	href,
+	count,
+	exact,
+}: SidebarItemProps) {
 	const pathname = usePathname();
 
 	const { workspaceSlug } = useParams<{
@@ -21,7 +28,9 @@ export function SidebarItem({ icon, label, href, count }: SidebarItemProps) {
 
 	const fullHref = `/${workspaceSlug}${href}`;
 
-	const active = pathname === fullHref || pathname.startsWith(`${fullHref}/`);
+	const active =
+		pathname === fullHref ||
+		(!exact && pathname.startsWith(`${fullHref}/`));
 
 	return (
 		<Link

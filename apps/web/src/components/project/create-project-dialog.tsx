@@ -13,7 +13,7 @@ import { useState, type SubmitEvent } from "react";
 import { Input } from "../ui/input";
 import { Button } from "../ui/button";
 import { OptionField } from "@/components/shared/form-fields/option-field";
-import { DateField } from "@/components/shared/form-fields/date-field";
+import { DateRangeField } from "@/components/shared/form-fields/date-field";
 import { PersonField } from "@/components/shared/form-fields/person-field";
 import {
 	priorityConfig,
@@ -186,17 +186,13 @@ export function CreateProjectDialog({
 							value={priority}
 							onChange={setPriority}
 						/>
-						<DateField
-							label="Start date"
-							value={startDate}
-							max={dueDate || undefined}
-							onChange={setStartDate}
-						/>
-						<DateField
-							label="Due date"
-							value={dueDate}
-							min={startDate || undefined}
-							onChange={setDueDate}
+						<DateRangeField
+							startDate={startDate}
+							dueDate={dueDate}
+							onChange={(start, end) => {
+								setStartDate(start);
+								setDueDate(end);
+							}}
 						/>
 
 						<PersonField

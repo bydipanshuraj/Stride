@@ -85,7 +85,12 @@ export function Sidebar({ counts }: SidebarProps) {
 						<SidebarItem
 							icon={<RiDashboardLine />}
 							label="Overview"
-							href="/overview"
+							href={
+								projectId
+									? `/projects/${encodeURIComponent(projectId)}`
+									: ""
+							}
+							exact
 						/>
 						{projectId && (
 							<SidebarItem

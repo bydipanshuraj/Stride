@@ -1,4 +1,12 @@
-import { Suspense, type ReactNode } from "react";
+"use client";
+
+import {
+	Suspense,
+	createContext,
+	useContext,
+	useState,
+	type ReactNode,
+} from "react";
 import { Sidebar } from "./sidebar";
 import { WorkspaceRail } from "./workspace-rail";
 
@@ -6,33 +14,63 @@ interface AppShellProps {
 	children: ReactNode;
 }
 
-export function AppShell({ children }: AppShellProps) {
-	return (
-		<div className="flex h-dvh w-full overflow-hidden bg-background">
-			<Suspense
-				fallback={
-					<aside
-						aria-hidden="true"
-						className="w-16 shrink-0 border-r border-sidebar-border bg-workspace-rail"
-					/>
-				}
-			>
-				<WorkspaceRail />
-			</Suspense>
-			<Suspense
-				fallback={
-					<aside
-						aria-hidden="true"
-						className="w-60 shrink-0 border-r border-sidebar-border bg-sidebar"
-					/>
-				}
-			>
-				<Sidebar />
-			</Suspense>
+const SidebarContext = createContext<{
+	sidebarOpen: boolean;
+	toggleSidebar: () => void;
+} | null>(null);
 
-			<main className="flex min-w-0 flex-1 flex-col overflow-hidden">
-				{children}
-			</main>
-		</div>
+export function useAppSidebar() {
+	const sidebar = useContext(SidebarContext);
+
+	if (!sidebar) {
+		throw new Error("useAppSidebar must be used inside AppShell");
+	}
+
+	return sidebar;
+}
+
+export function AppShell({ children }: AppShellProps) {
+	const [sidebarOpen, setSidebarOpen] = useState(true);
+
+	function toggleSidebar() {
+		setSidebarOpen((open) => !open);
+	}
+
+	return (
+		<SidebarContext.Provider value={{ sidebarOpen, toggleSidebar }}>
+			<div className="flex h-dvh w-full overflow-hidden bg-background">
+				<Suspense
+					fallback={
+						<aside
+							aria-hidden="true"
+							className="w-16 shrink-0 border-r border-sidebar-border bg-workspace-rail"
+						/>
+					}
+				>
+					<WorkspaceRail />
+				</Suspense>
+
+				<div
+					id="workspace-sidebar"
+					hidden={!sidebarOpen}
+					className="shrink-0"
+				>
+					<Suspense
+						fallback={
+							<aside
+								aria-hidden="true"
+								className="h-full w-60 border-r border-sidebar-border bg-sidebar"
+							/>
+						}
+					>
+						<Sidebar />
+					</Suspense>
+				</div>
+
+				<main className="flex min-w-0 flex-1 flex-col overflow-hidden">
+					{children}
+				</main>
+			</div>
+		</SidebarContext.Provider>
 	);
 }

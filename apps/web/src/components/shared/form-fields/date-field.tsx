@@ -1,117 +1,129 @@
-"use client";
-
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Calendar } from "@/components/ui/coss/calendar";
 import {
 	Popover,
-	PopoverContent,
+	PopoverPopup,
 	PopoverTrigger,
-} from "@/components/ui/popover";
+} from "@/components/ui/coss/popover";
 import { cn } from "@/lib/utils";
+import type { DateRange } from "@daypicker/react";
+import { format, parseISO } from "date-fns";
 import { CalendarDays } from "lucide-react";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { activeFieldClass, fieldButtonClass } from "./option-field";
 
-export function DateField({
-	label,
-	value,
-	min,
-	max,
+const emptyLabel = "Pick a date range";
+
+export function DateRangeField({
+	startDate,
+	dueDate,
 	onChange,
 }: {
-	label: string;
-	value: string;
-	min?: string;
-	max?: string;
-	onChange: (value: string) => void;
+	startDate: string;
+	dueDate: string;
+	onChange: (startDate: string, dueDate: string) => void;
 }) {
-	const dateInput = useRef<HTMLInputElement>(null);
-	const formatted = value
-		? new Intl.DateTimeFormat(undefined, {
-				month: "short",
-				day: "numeric",
-				year: "numeric",
-				timeZone: "UTC",
-			}).format(new Date(value))
-		: "";
+	const triggerRef = useRef<HTMLButtonElement>(null);
+	const [open, setOpen] = useState(false);
+	const [container, setContainer] = useState<HTMLElement | null>(null);
+	const [draft, setDraft] = useState<DateRange>();
+	const start = startDate ? parseISO(startDate) : undefined;
+	const end = dueDate ? parseISO(dueDate) : undefined;
+	const hasRange = Boolean(start && end);
+	const label =
+		start && end
+			? `${format(start, start.getFullYear() === end.getFullYear() ? "MMM d" : "MMM d, yyyy")} – ${format(end, "MMM d, yyyy")}`
+			: emptyLabel;
+	const selectingEnd = draft?.from && !draft.to;
+
+	function select(day: Date) {
+		const first = draft?.from;
+
+		if (!first || draft?.to) {
+			setDraft({ from: day });
+			return;
+		}
+
+		const [from, to] = day < first ? [day, first] : [first, day];
+		onChange(format(from, "yyyy-MM-dd"), format(to, "yyyy-MM-dd"));
+		setOpen(false);
+	}
 
 	return (
-		<Popover>
-			<div className="relative min-w-0 max-sm:w-8">
-				<input
-					ref={dateInput}
-					type="date"
-					aria-hidden="true"
-					tabIndex={-1}
-					className="pointer-events-none absolute inset-0 h-full w-full opacity-0"
-					value={value}
-					min={min}
-					max={max}
-					onChange={(event) => {
-						if (event.target.validity.valid)
-							onChange(event.target.value);
-					}}
-				/>
-				<PopoverTrigger asChild>
+		<Popover
+			open={open}
+			onOpenChange={(nextOpen) => {
+				if (nextOpen) {
+					setContainer(
+						triggerRef.current?.closest<HTMLElement>(
+							'[data-slot="dialog-content"]',
+						) ?? null,
+					);
+					setDraft(
+						start && end ? { from: start, to: end } : undefined,
+					);
+				}
+				setOpen(nextOpen);
+			}}
+		>
+			<PopoverTrigger
+				render={
 					<Button
+						ref={triggerRef}
 						type="button"
 						variant="outline"
 						size="sm"
-						aria-label={
-							formatted ? `${label}: ${formatted}` : label
-						}
-						title={formatted ? `${label}: ${formatted}` : label}
-						onClick={(event) => {
-							const input = dateInput.current;
-							if (typeof input?.showPicker !== "function") return;
-
-							try {
-								input.showPicker();
-								event.preventDefault();
-							} catch {
-								// Let the trigger open the fallback date field.
-							}
-						}}
+						aria-label={hasRange ? `Date range: ${label}` : label}
+						title={label}
 						className={cn(
 							fieldButtonClass,
-							"w-full",
-							value && activeFieldClass,
+							hasRange && activeFieldClass,
 						)}
-					>
-						<CalendarDays className="size-3.5" aria-hidden="true" />
-						<span data-field-label className="min-w-0 truncate">
-							{formatted || label}
-						</span>
-					</Button>
-				</PopoverTrigger>
-			</div>
-			<PopoverContent
-				align="start"
-				sideOffset={6}
-				aria-label={label}
-				className="z-60 w-auto flex-row items-center"
+					/>
+				}
 			>
-				<Input
-					type="date"
-					aria-label={label}
-					value={value}
-					min={min}
-					max={max}
-					onChange={(event) => {
-						if (event.target.validity.valid)
-							onChange(event.target.value);
-					}}
+				<CalendarDays className="size-3.5" aria-hidden="true" />
+				<span data-field-label className="min-w-0 truncate">
+					{label}
+				</span>
+			</PopoverTrigger>
+			<PopoverPopup
+				align="start"
+				aria-label={emptyLabel}
+				className="border-0 shadow-lg before:hidden"
+				data-slot="coss-date-popup"
+				portalProps={{ container }}
+			>
+				<Calendar
+					mode="range"
+					selected={draft}
+					defaultMonth={start}
+					onSelect={(_range, day) => select(day)}
 				/>
-				{value && (
-					<Button
-						type="button"
-						variant="ghost"
-						onClick={() => onChange("")}
+				<div className="flex h-7 items-center justify-between gap-2 px-2">
+					<span
+						role="status"
+						className="text-xs text-muted-foreground"
 					>
-						Clear
-					</Button>
-				)}
-			</PopoverContent>
+						{selectingEnd
+							? "Select an end date"
+							: "Select a start date"}
+					</span>
+					{(hasRange || selectingEnd) && (
+						<Button
+							type="button"
+							variant="ghost"
+							size="sm"
+							onClick={() => {
+								onChange("", "");
+								setOpen(false);
+							}}
+						>
+							Clear
+						</Button>
+					)}
+				</div>
+			</PopoverPopup>
 		</Popover>
 	);
 }

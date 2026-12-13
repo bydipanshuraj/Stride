@@ -2,7 +2,7 @@
 
 import { CreationDialogTitle } from "@/components/shared/creation-dialog-title";
 import { ProjectAppearancePicker } from "@/components/appearance/project-appearance-picker";
-import { DateField } from "@/components/shared/form-fields/date-field";
+import { DateRangeField } from "@/components/shared/form-fields/date-field";
 import {
 	OptionField,
 	type FieldOption,
@@ -15,7 +15,7 @@ import {
 	DialogFooter,
 	DialogHeader,
 	creationDialogClassName,
-} from "@/components/ui/dialog";
+} from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input";
 import { priorityConfig } from "@/constants/project-config";
 import { useCreateIssue } from "@/hooks/use-issues";
@@ -221,17 +221,13 @@ export default function IssueDialogBox({
 							onChange={setAssigneeId}
 							emptyLabel="Unassigned"
 						/>
-						<DateField
-							label="Start date"
-							value={startDate}
-							max={dueDate || undefined}
-							onChange={setStartDate}
-						/>
-						<DateField
-							label="Due date"
-							min={startDate || undefined}
-							value={dueDate}
-							onChange={setDueDate}
+						<DateRangeField
+							startDate={startDate}
+							dueDate={dueDate}
+							onChange={(start, end) => {
+								setStartDate(start);
+								setDueDate(end);
+							}}
 						/>
 					</div>
 					{!project && !projectFailed && (
