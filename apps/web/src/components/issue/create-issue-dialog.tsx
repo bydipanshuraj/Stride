@@ -1,7 +1,6 @@
-"use client";
-
 import { CreationDialogTitle } from "@/components/shared/creation-dialog-title";
 import { ProjectAppearancePicker } from "@/components/appearance/project-appearance-picker";
+import { AnimatedStatusIcon } from "@/components/shared/animated-status-icon";
 import { DateRangeField } from "@/components/shared/form-fields/date-field";
 import {
 	OptionField,
@@ -15,7 +14,7 @@ import {
 	DialogFooter,
 	DialogHeader,
 	creationDialogClassName,
-} from "@/components/ui/dialog"
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { priorityConfig } from "@/constants/project-config";
 import { useCreateIssue } from "@/hooks/use-issues";
@@ -24,17 +23,7 @@ import { useTeams } from "@/hooks/use-teams";
 import { useWorkspace } from "@/hooks/use-workspace";
 import { IssueTeamPicker } from "./issue-team-picker";
 import type { Issue } from "@/types/issue";
-import {
-	Bug,
-	Circle,
-	CircleCheck,
-	CircleDashed,
-	CircleDot,
-	ClipboardCheck,
-	ListTodo,
-	Sparkles,
-	Wrench,
-} from "lucide-react";
+import { Bug, ListTodo, Sparkles, Wrench } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useState, type SubmitEvent } from "react";
 
@@ -45,11 +34,11 @@ const defaultAppearance = {
 } satisfies { icon: string; color: string; kind: "icon" | "emoji" };
 
 const statuses = {
-	BACKLOG: { label: "Backlog", Icon: CircleDashed },
-	TO_DO: { label: "To do", Icon: Circle },
-	IN_PROGRESS: { label: "In progress", Icon: CircleDot },
-	REVIEW: { label: "Review", Icon: ClipboardCheck },
-	DONE: { label: "Done", Icon: CircleCheck },
+	BACKLOG: { label: "Backlog" },
+	TO_DO: { label: "To do" },
+	IN_PROGRESS: { label: "In progress" },
+	REVIEW: { label: "Review" },
+	DONE: { label: "Done" },
 } satisfies Record<Issue["status"], FieldOption>;
 
 const types = {
@@ -199,6 +188,13 @@ export default function IssueDialogBox({
 							options={statuses}
 							value={status}
 							onChange={setStatus}
+							renderIcon={(status, className) => (
+								<AnimatedStatusIcon
+									status={status}
+									className={className}
+									decorative
+								/>
+							)}
 						/>
 						<OptionField
 							label="Priority"

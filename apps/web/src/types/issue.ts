@@ -25,4 +25,7 @@ export type Issue = {
 	color: string | null;
 	createdAt: string;
 	updatedAt: string;
+	team: {
+		identifier: string;
+	} | null;
 };

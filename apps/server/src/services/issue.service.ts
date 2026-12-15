@@ -185,6 +185,9 @@ export async function getProjectIssue(projectId: string, userId: string) {
 					imageUrl: true,
 				},
 			},
+			team: {
+				select: { identifier: true },
+			},
 			createdBy: {
 				select: {
 					id: true,

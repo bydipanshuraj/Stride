@@ -9,7 +9,7 @@ import { useUser } from "@/hooks/use-user";
 import { cn } from "cn";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { RiAddLine, RiEqualizer2Line, RiFilter3Line } from "react-icons/ri";
 
 const views = [
@@ -44,55 +44,90 @@ function IssueContent() {
 
 	return (
 		<>
-			<div>
-				<nav>
-					{views.map(({ value, label }) => (
-						<Link
-							key={value}
-							href={`?view=${value}`}
-							scroll={false}
-							aria-current={view === value ? "page" : undefined}
-							className={cn(
-								"inline-flex h-7 items-center rounde-xl",
-								view === value && "bg-accent text-foreground",
-							)}
+			<div className="flex flex-col px-1 mt-2">
+				<div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
+					<nav
+						aria-label="Issue views"
+						className="flex items-center gap-2"
+					>
+						{views.map(({ value, label }) => (
+							<Link
+								key={value}
+								href={`?view=${value}`}
+								scroll={false}
+								aria-current={
+									view === value ? "page" : undefined
+								}
+								className={cn(
+									"inline-flex h-7 items-center rounded-lg px-3 text-sm bg-accent text-muted-foreground hover:bg-popover-accent hover:text-foreground",
+									view === value &&
+										"bg-input text-foreground",
+								)}
+							>
+								{label}
+							</Link>
+						))}
+					</nav>
+
+					<div className="ml-auto flex items-center gap-2 ">
+						<Button
+							type="button"
+							variant="ghost"
+							size="icon-sm"
+							aria-label="Add filter"
+							disabled
+							className="text-foreground disabled:opacity-100 rounded-xl bg-accent"
 						>
-							{label}
-						</Link>
-					))}
-				</nav>
-
-
-				<div className="ml-auto flex items-center gap-2">
-					<Button type="button" variant="ghost" size="icon-sm" aria-label="Add filter" disabled>
-						<RiFilter3Line aria-hidden="true" />
-					</Button>
-					<Button type="button" variant="ghost" size="icon-sm" aria-label="Display options" disabled>
-						<RiEqualizer2Line aria-hidden="true" />
-					</Button>
+							<RiFilter3Line
+								aria-hidden="true"
+								className="opacity-80"
+							/>
+						</Button>
+						<Button
+							type="button"
+							variant="ghost"
+							size="icon-sm"
+							aria-label="Display options"
+							disabled
+							className="text-foreground disabled:opacity-100 rounded-xl bg-accent"
+						>
+							<RiEqualizer2Line aria-hidden="true" />
+						</Button>
+					</div>
 				</div>
-
-				<div>
+				<div className="min-h-0 flex-1 overflow-auto">
 					{view === "activity" ? (
-					<p className={messageClassName}>Activity feed coming later</p>
+						<p className={messageClassName}>
+							Activity feed coming later
+						</p>
 					) : issuesQuery.isError || userQuery.isError ? (
-					<p className={messageClassName} role="alert">Couldn't load issues</p>
-						) : issuesQuery.isPending || userQuery.isPending ? (
-						<p className={messageClassName} role="status">Loading issues...</p>
-							) : !user ? (
-							<p className={messageClassName}>Sign in to see your issues.</p>
-
-								) : (
-										<IssueList issues={visibleIssues} emptyMessage={view ==="created" ?  "You haven’t created any issues in this project."
-																		: "No issues in this project are assigned to you."} />
+						<p className={messageClassName} role="alert">
+							Couldnt load issues
+						</p>
+					) : issuesQuery.isPending || userQuery.isPending ? (
+						<p className={messageClassName} role="status">
+							Loading issues...
+						</p>
+					) : !user ? (
+						<p className={messageClassName}>
+							Sign in to see your issues.
+						</p>
+					) : (
+						<IssueList
+							issues={visibleIssues}
+							emptyMessage={
+								view === "created"
+									? "You haven’t created any issues in this project."
+									: "No issues in this project are assigned to you."
+							}
+						/>
 					)}
-
 				</div>
 			</div>
-
 		</>
 	);
 }
+
 export default function ProjectIssuesPage() {
 	const [openIssueDialog, setOpenIssueDialog] = useState(false);
 
@@ -113,36 +148,15 @@ export default function ProjectIssuesPage() {
 				}
 			/>
 
-			<div className="flex p-5  justify-between">
-				<div className="gap-2 flex">
-					<Link
-						href="?view=assigned"
-						className="inline-flex h-6 items-center rounded-xl bg-accent px-3 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
-					>
-						Assigned
-					</Link>
-					<Link
-						href="?view=created"
-						className="inline-flex h-6 items-center rounded-xl bg-accent px-3 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
-					>
-						Created
-					</Link>
-					<Link
-						href="?view=activity"
-						className="inline-flex h-6 items-center rounded-xl bg-accent px-3 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
-					>
-						Acitvity
-					</Link>
-				</div>
-				<div>
-					<Button variant="ghost">
-						<RiFilter3Line />
-					</Button>
-					<Button variant="ghost">
-						<RiEqualizer2Line />
-					</Button>
-				</div>
-			</div>
+			<Suspense
+				fallback={
+					<p className={messageClassName} role="status">
+						Loading issues…
+					</p>
+				}
+			>
+				<IssueContent />
+			</Suspense>
 
 			<IssueDialogBox
 				open={openIssueDialog}

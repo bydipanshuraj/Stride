@@ -1,4 +1,4 @@
-"use client";
+
 
 import { Button } from "@/components/ui/button";
 import {
@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { Check, type LucideIcon } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 export const fieldButtonClass =
 	"h-7 w-auto min-w-0 shrink rounded-xl border-0 bg-dialog px-2 hover:bg-card max-sm:w-8 max-sm:justify-center max-sm:px-0 max-sm:[&>[data-field-label]]:hidden";
@@ -25,11 +25,13 @@ export function OptionField<T extends string>({
 	options,
 	value,
 	onChange,
+	renderIcon,
 }: {
 	label: string;
 	options: Record<T, FieldOption>;
 	value: T;
 	onChange: (value: T) => void;
+	renderIcon?: (value: T, className: string) => ReactNode;
 }) {
 	const [open, setOpen] = useState(false);
 	const selected = options[value];
@@ -46,9 +48,13 @@ export function OptionField<T extends string>({
 					title={`${label}: ${selected?.label ?? label}`}
 					className={cn(fieldButtonClass, selected?.buttonClassName)}
 				>
-					{SelectedIcon && (
-						<SelectedIcon className="size-3.5" aria-hidden="true" />
-					)}
+					{renderIcon?.(value, "size-3.5") ??
+						(SelectedIcon && (
+							<SelectedIcon
+								className="size-3.5"
+								aria-hidden="true"
+							/>
+						))}
 					<span data-field-label className="min-w-0 truncate">
 						{selected?.label ?? label}
 					</span>
@@ -73,7 +79,8 @@ export function OptionField<T extends string>({
 								setOpen(false);
 							}}
 						>
-							{Icon && <Icon aria-hidden="true" />}
+							{renderIcon?.(key, "size-4") ??
+								(Icon && <Icon aria-hidden="true" />)}
 							<span className="min-w-0 truncate">
 								{optionLabel}
 							</span>
