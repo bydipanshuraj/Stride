@@ -1,3 +1,5 @@
+
+
 import { CreationDialogTitle } from "@/components/shared/creation-dialog-title";
 import { ProjectAppearancePicker } from "@/components/appearance/project-appearance-picker";
 import { AnimatedStatusIcon } from "@/components/shared/animated-status-icon";
@@ -51,11 +53,13 @@ const types = {
 type IssueDialogBoxProps = {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
+	defaultAssigneeId?: string;
 };
 
 export default function IssueDialogBox({
 	open,
 	onOpenChange,
+	defaultAssigneeId,
 }: IssueDialogBoxProps) {
 	const { workspaceSlug, projectId } = useParams<{
 		workspaceSlug: string;
@@ -71,7 +75,7 @@ export default function IssueDialogBox({
 	const [priority, setPriority] = useState<Issue["priority"]>("MEDIUM");
 	const [type, setType] = useState<Issue["type"]>("TASK");
 	const [teamId, setTeamId] = useState("");
-	const [assigneeId, setAssigneeId] = useState("");
+	const [assigneeOverride, setAssigneeOverride] = useState<string | null>(null);
 	const [startDate, setStartDate] = useState("");
 	const [dueDate, setDueDate] = useState("");
 	const [appearance, setAppearance] = useState<{
@@ -79,6 +83,8 @@ export default function IssueDialogBox({
 		color: string;
 		kind: "icon" | "emoji";
 	}>(defaultAppearance);
+	const assigneeId = assigneeOverride ?? defaultAssigneeId ?? "";
+
 	const teams = (teamsQuery.data ?? [])
 		.filter((team) => team.projectId === projectId)
 		.sort(
@@ -95,7 +101,7 @@ export default function IssueDialogBox({
 		setPriority("MEDIUM");
 		setType("TASK");
 		setTeamId("");
-		setAssigneeId("");
+		setAssigneeOverride(null);
 		setStartDate("");
 		setDueDate("");
 		setAppearance(defaultAppearance);
@@ -214,7 +220,7 @@ export default function IssueDialogBox({
 								project?.members.map(({ user }) => user) ?? []
 							}
 							value={assigneeId}
-							onChange={setAssigneeId}
+							onChange={setAssigneeOverride}
 							emptyLabel="Unassigned"
 						/>
 						<DateRangeField

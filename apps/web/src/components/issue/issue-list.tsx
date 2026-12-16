@@ -137,7 +137,7 @@ export default function IssueList({ issues, emptyMessage }: IssueListProps) {
 													className="items-center justify-center border border-dashed border-muted-foreground text-muted-foreground"
 												>
 													<RiUserLine
-														className="size-3.5 "
+														className="size-3.5"
 														aria-hidden="true"
 													/>
 													<span className="sr-only">Unassigned</span>

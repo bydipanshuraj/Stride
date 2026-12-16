@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useIssues } from "@/hooks/use-issues";
 import { useUser } from "@/hooks/use-user";
 import { cn } from "cn";
+import Image from "next/image";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
@@ -20,7 +21,11 @@ const views = [
 
 const messageClassName = "px-4 py-6 text-sm text-muted-foreground";
 
-function IssueContent() {
+function IssueContent({
+	onCreateAssignedIssue,
+}: {
+	onCreateAssignedIssue: (userId: string) => void;
+}) {
 	const { projectId } = useParams<{ projectId: string }>();
 	const searchParams = useSearchParams();
 	const selectedView = searchParams.get("view");
@@ -44,7 +49,7 @@ function IssueContent() {
 
 	return (
 		<>
-			<div className="flex flex-col px-1 mt-2">
+			<div className="mt-2 flex min-h-0 flex-1 flex-col px-1">
 				<div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
 					<nav
 						aria-label="Issue views"
@@ -112,14 +117,30 @@ function IssueContent() {
 						<p className={messageClassName}>
 							Sign in to see your issues.
 						</p>
+					) : view === "assigned" && visibleIssues.length === 0 ? (
+						<div className="flex min-h-full flex-col items-center justify-center gap-4 px-6 py-10 text-center">
+							<Image
+								src="/empty.svg"
+								alt=""
+								width={1120}
+								height={720}
+								unoptimized
+								className="h-auto w-full max-w-sm"
+							/>
+							<p className="text-sm text-muted-foreground">
+								No issues in this project are assigned to you.
+							</p>
+
+							<Button
+								onClick={() => onCreateAssignedIssue(user.id)}
+							>
+								create new issue
+							</Button>
+						</div>
 					) : (
 						<IssueList
 							issues={visibleIssues}
-							emptyMessage={
-								view === "created"
-									? "You haven’t created any issues in this project."
-									: "No issues in this project are assigned to you."
-							}
+							emptyMessage="You haven’t created any issues in this project."
 						/>
 					)}
 				</div>
@@ -129,7 +150,13 @@ function IssueContent() {
 }
 
 export default function ProjectIssuesPage() {
-	const [openIssueDialog, setOpenIssueDialog] = useState(false);
+	const [issueDialog, setIssueDialog] = useState<{
+		defaultAssigneeId?: string;
+	} | null>(null);
+
+	function openCreateIssue(defaultAssigneeId?: string) {
+		setIssueDialog({ defaultAssigneeId });
+	}
 
 	return (
 		<>
@@ -139,7 +166,7 @@ export default function ProjectIssuesPage() {
 					<Button
 						type="button"
 						variant="ghost"
-						onClick={() => setOpenIssueDialog(true)}
+						onClick={() => openCreateIssue()}
 						className="text-muted-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-foreground"
 					>
 						<RiAddLine className="size-4" aria-hidden="true" />
@@ -155,12 +182,15 @@ export default function ProjectIssuesPage() {
 					</p>
 				}
 			>
-				<IssueContent />
+				<IssueContent onCreateAssignedIssue={openCreateIssue} />
 			</Suspense>
 
 			<IssueDialogBox
-				open={openIssueDialog}
-				onOpenChange={setOpenIssueDialog}
+				open={issueDialog !== null}
+				defaultAssigneeId={issueDialog?.defaultAssigneeId}
+				onOpenChange={(open) => {
+					if (!open) setIssueDialog(null);
+				}}
 			/>
 		</>
 	);
