@@ -1,280 +1,303 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+    provider = "prisma-client"
+    output   = "../generated/prisma"
 }
 
 datasource db {
-  provider = "postgresql"
+    provider = "postgresql"
 }
 
 enum WorkspaceRole {
-  OWNER
-  ADMIN
-  MEMBER
+    OWNER
+    ADMIN
+    MEMBER
 }
 
 enum AuthProvider {
-  GOOGLE
-  GITHUB
+    GOOGLE
+    GITHUB
 }
 
 enum ProjectStatus {
-  PLANNED
-  ACTIVE
-  ON_HOLD
-  COMPLETED
-  CANCELLED
+    PLANNED
+    ACTIVE
+    ON_HOLD
+    COMPLETED
+    CANCELLED
 }
 
 enum ProjectRole {
-  LEAD
-  MEMBER
+    LEAD
+    MEMBER
 }
 
 enum InvitationStatus {
-  ACCEPTED
-  REJECTED
-  PENDING
+    ACCEPTED
+    REJECTED
+    PENDING
 }
 
 enum ProjectPriority {
-  LOW
-  MEDIUM
-  HIGH
-  URGENT
+    LOW
+    MEDIUM
+    HIGH
+    URGENT
 }
 
 enum IssueStatus {
-  BACKLOG
-  TO_DO
-  IN_PROGRESS
-  REVIEW
-  DONE
+    BACKLOG
+    TO_DO
+    IN_PROGRESS
+    REVIEW
+    DONE
 }
 
 enum IssueType {
-  TASK
-  BUG
-  FEATURE
-  IMPROVEMENT
+    TASK
+    BUG
+    FEATURE
+    IMPROVEMENT
 }
 
 enum IssuePriority {
-  LOW
-  MEDIUM
-  HIGH
-  URGENT
+    LOW
+    MEDIUM
+    HIGH
+    URGENT
 }
 
 enum ProjectHealth {
-  ON_TRACK
-  AT_RISK
-  OFF_TRACK
+    ON_TRACK
+    AT_RISK
+    OFF_TRACK
 }
 
 enum TeamRole {
-  ADMIN
-  MEMBER
+    ADMIN
+    MEMBER
+}
+
+enum InvitationScope {
+    WORKSPACE
+    PROJECT
+    TEAM
+    ISSUE
 }
 
 model User {
-  id        String   @id @default(cuid())
-  name      String
-  email     String?  @unique
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  imageUrl  String?
+    id        String   @id @default(cuid())
+    name      String
+    email     String?  @unique
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+    imageUrl  String?
 
-  memberships              WorkspaceMember[]
-  oauthAccounts            OAuthAccount[]
-  projectMemberships       ProjectMember[]
-  sentWorkspaceInvitations WorkspaceInvitation[]
-  ledProjects              Project[]             @relation("ProjectLead")
-  projectUpdates           ProjectUpdate[]
-  teamMemberships          TeamMember[]
+    memberships              WorkspaceMember[]
+    oauthAccounts            OAuthAccount[]
+    projectMemberships       ProjectMember[]
+    sentWorkspaceInvitations WorkspaceInvitation[]
+    ledProjects              Project[]             @relation("ProjectLead")
+    projectUpdates           ProjectUpdate[]
+    teamMemberships          TeamMember[]
 
-  assignedIssues Issue[] @relation("IssueAssignee")
-  createdIssues  Issue[] @relation("IssueCreator")
+    assignedIssues Issue[] @relation("IssueAssignee")
+    createdIssues  Issue[] @relation("IssueCreator")
 }
 
 model OAuthAccount {
-  id                String       @id @default(cuid())
-  provider          AuthProvider
-  providerAccountId String
-  userId            String
-  user              User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+    id                String       @id @default(cuid())
+    provider          AuthProvider
+    providerAccountId String
+    userId            String
+    user              User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([provider, providerAccountId])
-  @@index([userId])
+    @@unique([provider, providerAccountId])
+    @@index([userId])
 }
 
 model Project {
-  id           String        @id @default(cuid())
-  name         String
-  description  String?
-  status       ProjectStatus @default(PLANNED)
-  icon         String        @default("folder")
-  color        String        @default("#9B72F2")
-  key          String
-  issueCounter Int           @default(0)
+    id           String        @id @default(cuid())
+    name         String
+    description  String?
+    status       ProjectStatus @default(PLANNED)
+    icon         String        @default("folder")
+    color        String        @default("#9B72F2")
+    key          String
+    issueCounter Int           @default(0)
 
-  createdAt  DateTime  @default(now())
-  updatedAt  DateTime  @updatedAt
-  archivedAt DateTime?
+    createdAt  DateTime  @default(now())
+    updatedAt  DateTime  @updatedAt
+    archivedAt DateTime?
 
-  workspaceId String
-  priority    ProjectPriority @default(MEDIUM)
-  leadId      String?
+    workspaceId String
+    priority    ProjectPriority @default(MEDIUM)
+    leadId      String?
 
-  startDate DateTime?
-  dueDate   DateTime?
+    startDate DateTime?
+    dueDate   DateTime?
 
-  issues  Issue[]
-  updates ProjectUpdate[]
-  teams   Team[]
-  members ProjectMember[]
-  tags    String[]
+    issues  Issue[]
+    updates ProjectUpdate[]
+    members ProjectMember[]
+    tags    String[]
 
-  lead User? @relation("ProjectLead", fields: [leadId], references: [id], onDelete: SetNull)
+    teams         Team[]                @relation("ProjectTeams")
+    defaultTeamId String?               @unique
+    defaultTeam   Team?                 @relation("ProjectDefaultTeam", fields: [defaultTeamId], references: [id], onDelete: SetNull)
+    invitations   WorkspaceInvitation[]
 
-  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+    lead User? @relation("ProjectLead", fields: [leadId], references: [id], onDelete: SetNull)
 
-  @@unique([workspaceId, key])
+    workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+    @@unique([workspaceId, key])
 }
 
 model ProjectUpdate {
-  id      String        @id @default(cuid())
-  content String
-  health  ProjectHealth
+    id      String        @id @default(cuid())
+    content String
+    health  ProjectHealth
 
-  projectId String
-  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+    projectId String
+    project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
-  authorId String
-  author   User   @relation(fields: [authorId], references: [id])
+    authorId String
+    author   User   @relation(fields: [authorId], references: [id])
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
 
-  @@index([projectId, createdAt])
+    @@index([projectId, createdAt])
 }
 
 model Issue {
-  id          String        @id @default(cuid())
-  title       String
-  description String
-  status      IssueStatus   @default(TO_DO)
-  priority    IssuePriority @default(MEDIUM)
-  startDate   DateTime?
-  dueDate     DateTime?
-  icon        String?
-  color       String?
-  type        IssueType  @default(TASK)
-  labels      String[]
-  number      Int?
+    id          String        @id @default(cuid())
+    title       String
+    description String
+    status      IssueStatus   @default(TO_DO)
+    priority    IssuePriority @default(MEDIUM)
+    startDate   DateTime?
+    dueDate     DateTime?
+    icon        String?
+    color       String?
+    type        IssueType     @default(TASK)
+    labels      String[]
+    number      Int?
 
-  projectId String
-  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+    projectId String
+    project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
-  assigneeId String?
-  assignee   User?   @relation("IssueAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+    assigneeId String?
+    assignee   User?   @relation("IssueAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
 
-  createdById String?
-  createdBy   User?   @relation("IssueCreator", fields: [createdById], references: [id], onDelete: SetNull)
+    createdById String?
+    createdBy   User?   @relation("IssueCreator", fields: [createdById], references: [id], onDelete: SetNull)
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  teamId    String?
-  team      Team?    @relation(fields: [teamId], references: [id] , onDelete: SetNull)
-  
+    createdAt   DateTime              @default(now())
+    updatedAt   DateTime              @updatedAt
+    teamId      String?
+    team        Team?                 @relation(fields: [teamId], references: [id], onDelete: SetNull)
+    invitations WorkspaceInvitation[]
 
-  @@unique([projectId, number])
-  @@index([projectId, status])
-  @@index([assigneeId])
-  @@index([teamId])
+    @@unique([projectId, number])
+    @@index([projectId, status])
+    @@index([assigneeId])
+    @@index([teamId])
 }
 
 model ProjectMember {
-  projectId String
-  userId    String
-  role      ProjectRole @default(MEMBER)
+    projectId String
+    userId    String
+    role      ProjectRole @default(MEMBER)
 
-  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+    project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+    user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@id([projectId, userId])
-  @@index([userId])
+    @@id([projectId, userId])
+    @@index([userId])
 }
 
 model Workspace {
-  id          String                @id @default(cuid())
-  name        String
-  slug        String                @unique
-  logoUrl     String?
-  createdAt   DateTime              @default(now())
-  updatedAt   DateTime              @updatedAt
-  members     WorkspaceMember[]
-  projects    Project[]
-  invitations WorkspaceInvitation[]
+    id          String                @id @default(cuid())
+    name        String
+    slug        String                @unique
+    logoUrl     String?
+    createdAt   DateTime              @default(now())
+    updatedAt   DateTime              @updatedAt
+    members     WorkspaceMember[]
+    projects    Project[]
+    invitations WorkspaceInvitation[]
 }
 
 model WorkspaceMember {
-  id       String        @id @default(cuid())
-  role     WorkspaceRole @default(MEMBER)
-  joinedAt DateTime      @default(now())
+    id          String        @id @default(cuid())
+    workspaceId String
+    role        WorkspaceRole @default(MEMBER)
+    joinedAt    DateTime      @default(now())
 
-  userId      String
-  workspaceId String
+    userId String
 
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+    user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+    workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
 
-  @@unique([userId, workspaceId])
-  @@index([workspaceId])
+    @@unique([userId, workspaceId])
+    @@index([workspaceId])
 }
 
 model WorkspaceInvitation {
-  id          String           @id @default(cuid())
-  workspaceId String
-  email       String
-  invitedById String
-  status      InvitationStatus @default(PENDING)
-  createdAt   DateTime         @default(now())
+    id          String           @id @default(cuid())
+    workspaceId String
+    email       String
+    invitedById String
+    status      InvitationStatus @default(PENDING)
+    scope       InvitationScope  @default(WORKSPACE)
+    createdAt   DateTime         @default(now())
 
-  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  invitedBy User      @relation(fields: [invitedById], references: [id])
+    projectId String?
+    teamId    String?
+    issueId   String?
 
-  @@index([workspaceId, email])
-  @@index([email, status])
+    workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+    invitedBy User      @relation(fields: [invitedById], references: [id])
+    project   Project?  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+    team      Team?     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+    issue     Issue?    @relation(fields: [issueId], references: [id], onDelete: Cascade)
+
+    @@index([workspaceId, email])
+    @@index([email, status])
+    @@index([projectId])
+    @@index([teamId])
+    @@index([issueId])
 }
 
 model Team {
-  id         String       @id @default(cuid())
-  name       String
-  identifier String
-  projectId  String
-  icon       String?
-  color      String?
-  createdAt  DateTime     @default(now())
-  updatedAt  DateTime     @updatedAt
-  member     TeamMember[]
-  issues     Issue[]
-  project    Project      @relation(fields: [projectId], references: [id] , onDelete: Cascade)
+    id                String                @id @default(cuid())
+    name              String
+    identifier        String
+    projectId         String
+    icon              String?
+    color             String?
+    createdAt         DateTime              @default(now())
+    updatedAt         DateTime              @updatedAt
+    member            TeamMember[]
+    issues            Issue[]
+    project           Project               @relation("ProjectTeams", fields: [projectId], references: [id], onDelete: Cascade)
+    defaultForProject Project?              @relation("ProjectDefaultTeam")
+    invitations       WorkspaceInvitation[]
 
-  @@unique([projectId, identifier])
+    @@unique([projectId, identifier])
 }
 
 model TeamMember {
-  id        String   @id @default(cuid())
-  teamId    String
-  userId    String
-  createdAt DateTime @default(now())
+    id        String   @id @default(cuid())
+    teamId    String
+    userId    String
+    createdAt DateTime @default(now())
 
-  team Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
-  user User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  role TeamRole @default(MEMBER)
+    team Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+    user User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+    role TeamRole @default(MEMBER)
 
-  @@unique([teamId, userId])
-  
-  @@index([userId])
+    @@unique([teamId, userId])
+    @@index([userId])
 }

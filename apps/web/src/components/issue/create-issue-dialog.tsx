@@ -53,12 +53,14 @@ const types = {
 type IssueDialogBoxProps = {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
+	defaultStatus?: Issue["status"];
 	defaultAssigneeId?: string;
 };
 
 export default function IssueDialogBox({
 	open,
 	onOpenChange,
+	defaultStatus,
 	defaultAssigneeId,
 }: IssueDialogBoxProps) {
 	const { workspaceSlug, projectId } = useParams<{
@@ -71,7 +73,9 @@ export default function IssueDialogBox({
 	const createIssue = useCreateIssue(projectId);
 	const [title, setTitle] = useState("");
 	const [description, setDescription] = useState("");
-	const [status, setStatus] = useState<Issue["status"]>("TO_DO");
+	const [status, setStatus] = useState<Issue["status"]>(
+		defaultStatus ?? "TO_DO",
+	);
 	const [priority, setPriority] = useState<Issue["priority"]>("MEDIUM");
 	const [type, setType] = useState<Issue["type"]>("TASK");
 	const [teamId, setTeamId] = useState("");
@@ -95,17 +99,6 @@ export default function IssueDialogBox({
 	const selectedTeam = teams.find((team) => team.id === teamId) ?? teams[0];
 
 	function close() {
-		setTitle("");
-		setDescription("");
-		setStatus("TO_DO");
-		setPriority("MEDIUM");
-		setType("TASK");
-		setTeamId("");
-		setAssigneeOverride(null);
-		setStartDate("");
-		setDueDate("");
-		setAppearance(defaultAppearance);
-		createIssue.reset();
 		onOpenChange(false);
 	}
 

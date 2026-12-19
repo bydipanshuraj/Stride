@@ -9,15 +9,12 @@ import { SidebarTeams } from "./sidebar-teams";
 import {
 	RiInbox2Line,
 	RiCheckboxCircleLine,
-	RiStackLine,
 	RiCircleLine,
 	RiTeamLine,
-	RiGroupLine,
 	RiQuestionLine,
 	RiArrowRightSLine,
 	RiAddLine,
 	RiWechat2Fill,
-	RiDashboard2Line,
 	RiDashboardLine,
 } from "react-icons/ri";
 import ProjectSwitcher from "../project/project-switcher";
@@ -100,11 +97,13 @@ export function Sidebar({ counts }: SidebarProps) {
 							/>
 						)}
 
-						<SidebarItem
-							icon={<RiTeamLine />}
-							label="Members"
-							href="/members"
-						/>
+						{projectId && (
+							<SidebarItem
+								icon={<RiTeamLine />}
+								label="Members"
+								href={`/projects/${encodeURIComponent(projectId)}/members`}
+							/>
+						)}
 					</SidebarSection>
 
 					<SidebarSection title="Your teams">

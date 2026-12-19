@@ -6,6 +6,7 @@ import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
 import { Button } from "@/components/ui/button";
 import { useIssues } from "@/hooks/use-issues";
 import { useUser } from "@/hooks/use-user";
+import { Issue } from "@/types/issue";
 import { cn } from "cn";
 import Image from "next/image";
 import Link from "next/link";
@@ -19,12 +20,17 @@ const views = [
 	{ value: "activity", label: "Activity" },
 ] as const;
 
+type IssueDialogDefaults = {
+	defaultStatus?: Issue["status"];
+	defaultAssigneeId?: string;
+};
+
 const messageClassName = "px-4 py-6 text-sm text-muted-foreground";
 
 function IssueContent({
-	onCreateAssignedIssue,
+	onCreateIssue,
 }: {
-	onCreateAssignedIssue: (userId: string) => void;
+	onCreateIssue: (defaults: IssueDialogDefaults) => void;
 }) {
 	const { projectId } = useParams<{ projectId: string }>();
 	const searchParams = useSearchParams();
@@ -132,7 +138,11 @@ function IssueContent({
 							</p>
 
 							<Button
-								onClick={() => onCreateAssignedIssue(user.id)}
+								onClick={() =>
+									onCreateIssue({
+										defaultAssigneeId: user.id,
+									})
+								}
 							>
 								create new issue
 							</Button>
@@ -141,6 +151,15 @@ function IssueContent({
 						<IssueList
 							issues={visibleIssues}
 							emptyMessage="You haven’t created any issues in this project."
+							onCreateIssue={(status) =>
+								onCreateIssue({
+									defaultStatus: status,
+									defaultAssigneeId:
+										view === "assigned"
+											? user.id
+											: undefined,
+								})
+							}
 						/>
 					)}
 				</div>
@@ -150,12 +169,15 @@ function IssueContent({
 }
 
 export default function ProjectIssuesPage() {
-	const [issueDialog, setIssueDialog] = useState<{
-		defaultAssigneeId?: string;
-	} | null>(null);
-
-	function openCreateIssue(defaultAssigneeId?: string) {
-		setIssueDialog({ defaultAssigneeId });
+	const [issueDialog, setIssueDialog] = useState<
+		IssueDialogDefaults & { open: boolean; session: number }
+	>({ open: false, session: 0 });
+	function openCreateIssue(defaults: IssueDialogDefaults = {}) {
+		setIssueDialog((current) => ({
+			...defaults,
+			open: true,
+			session: current.session + 1,
+		}));
 	}
 
 	return (
@@ -182,14 +204,16 @@ export default function ProjectIssuesPage() {
 					</p>
 				}
 			>
-				<IssueContent onCreateAssignedIssue={openCreateIssue} />
+				<IssueContent onCreateIssue={openCreateIssue} />
 			</Suspense>
 
 			<IssueDialogBox
-				open={issueDialog !== null}
-				defaultAssigneeId={issueDialog?.defaultAssigneeId}
+				key={issueDialog.session}
+				open={issueDialog.open}
+				defaultStatus={issueDialog.defaultStatus}
+				defaultAssigneeId={issueDialog.defaultAssigneeId}
 				onOpenChange={(open) => {
-					if (!open) setIssueDialog(null);
+					setIssueDialog((current) => ({ ...current, open }));
 				}}
 			/>
 		</>

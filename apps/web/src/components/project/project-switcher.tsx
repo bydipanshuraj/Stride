@@ -44,6 +44,8 @@ export default function ProjectSwitcher() {
 
 	const [createProjectOpen, setCreateProjectOpen] = useState(false);
 	const [dropdownOpen, setDropdownOpen] = useState(false);
+	const [teamInviteOpen, setTeamInviteOpen] = useState(false);
+
 	const {
 		data: projects = [],
 		isLoading,

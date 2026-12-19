@@ -21,6 +21,7 @@ type IssueListProps = {
 	emptyMessage?:
 		| "You haven’t created any issues in this project."
 		| "No issues in this project are assigned to you.";
+	onCreateIssue: (status: Issue["status"]) => void;
 };
 
 const issueDateFormatter = new Intl.DateTimeFormat("en-US", {
@@ -29,7 +30,11 @@ const issueDateFormatter = new Intl.DateTimeFormat("en-US", {
 	timeZone: "UTC",
 });
 
-export default function IssueList({ issues, emptyMessage }: IssueListProps) {
+export default function IssueList({
+	issues,
+	emptyMessage,
+	onCreateIssue,
+}: IssueListProps) {
 	if (issues.length === 0) {
 		return (
 			<p className="px-4 py-6 text-sm text-muted-foreground">
@@ -52,6 +57,7 @@ export default function IssueList({ issues, emptyMessage }: IssueListProps) {
 						title={title}
 						count={groupIssues.length}
 						tone={tone}
+						onCreateIssue={() => onCreateIssue(groupStatus)}
 						icon={
 							<AnimatedStatusIcon
 								status={groupStatus}
@@ -140,7 +146,9 @@ export default function IssueList({ issues, emptyMessage }: IssueListProps) {
 														className="size-3.5"
 														aria-hidden="true"
 													/>
-													<span className="sr-only">Unassigned</span>
+													<span className="sr-only">
+														Unassigned
+													</span>
 												</Avatar>
 											)}
 											<time
