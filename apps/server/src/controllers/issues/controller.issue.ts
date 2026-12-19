@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import { z } from "zod";
 import {
 	createIssue,
+	createIssueInvitation,
 	deleteIssue,
 	getProjectIssue,
 	updateIssue,
@@ -20,6 +21,13 @@ const issueParamsSchema = projectParamsSchema.extend({
 		.string({ error: "Issue ID is required" })
 		.trim()
 		.min(1, "Issue ID is required"),
+});
+
+const issueInvitationSchema = z.object({
+	email: z
+		.string({ error: "Valid email is required" })
+		.trim()
+		.pipe(z.email({ error: "Valid email is required" })),
 });
 
 const issueTitle = z
@@ -293,6 +301,77 @@ export async function patchIssue(req: Request, res: Response) {
 		return res.status(500).json({
 			success: false,
 			message: "Failed to update issue",
+		});
+	}
+}
+
+export async function inviteIssueAssignee(req: Request, res: Response) {
+	if (!req.user) {
+		return res.status(401).json({
+			success: false,
+			message: "User not authenticated",
+		});
+	}
+
+	const params = issueParamsSchema.safeParse(req.params);
+	if (!params.success) {
+		return res.status(400).json({
+			success: false,
+			message:
+				params.error.issues[0]?.message ??
+				"Invalid project or issue ID",
+		});
+	}
+
+	const body = issueInvitationSchema.safeParse(req.body);
+	if (!body.success) {
+		return res.status(400).json({
+			success: false,
+			message: body.error.issues[0]?.message ?? "Valid email is required",
+		});
+	}
+
+	try {
+		const invitation = await createIssueInvitation(
+			params.data.projectId,
+			params.data.issueId,
+			body.data.email,
+			req.user.id,
+		);
+
+		return res.status(201).json({ success: true, invitation });
+	} catch (error) {
+		if (error instanceof Error) {
+			const failure = { success: false, message: error.message };
+
+			switch (error.message) {
+				case "Issue not found in this project":
+					return res.status(404).json(failure);
+				case "You do not have permission to invite issue assignees":
+					return res.status(403).json(failure);
+				case "Issue must belong to a team in this project":
+				case "Issue already has an assignee":
+				case "Invitation already pending":
+					return res.status(409).json(failure);
+			}
+		}
+
+		if (
+			typeof error === "object" &&
+			error !== null &&
+			"code" in error &&
+			error.code === "P2034"
+		) {
+			return res.status(409).json({
+				success: false,
+				message: "A concurrent operation occurred. Please try again",
+			});
+		}
+
+		console.error("Failed to create issue invitation:", error);
+		return res.status(500).json({
+			success: false,
+			message: "Failed to create issue invitation",
 		});
 	}
 }

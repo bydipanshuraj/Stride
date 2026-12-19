@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import { z } from "zod";
 import {
 	addProjectMembers,
+	createProjectInvitation,
 	createProjectUpdate,
 	getAvilableProjectMembers,
 	getLatestProjectUpdate,
@@ -37,6 +38,13 @@ const projectMembersSchema = z.object({
 			error: "memberIds must be a non-empty array of user IDs",
 		})
 		.min(1, "memberIds must be a non-empty array of user IDs"),
+});
+
+const projectInvitationSchema = z.object({
+	email: z
+		.string({ error: "Valid email is required" })
+		.trim()
+		.pipe(z.email({ error: "Valid email is required" })),
 });
 
 const projectUpdateSchema = z.object({
@@ -300,6 +308,77 @@ export async function addMembersToProject(req: Request, res: Response) {
 		return res.status(500).json({
 			success: false,
 			message: "Failed to add project members",
+		});
+	}
+}
+
+export async function inviteProjectMember(req: Request, res: Response) {
+	if (!req.user) {
+		return res.status(401).json({
+			success: false,
+			message: "User not authenticated",
+		});
+	}
+
+	const params = projectParamsSchema.safeParse(req.params);
+	if (!params.success) {
+		return res.status(400).json({
+			success: false,
+			message: params.error.issues[0]?.message ?? "Invalid project ID",
+		});
+	}
+
+	const body = projectInvitationSchema.safeParse(req.body);
+	if (!body.success) {
+		return res.status(400).json({
+			success: false,
+			message: body.error.issues[0]?.message ?? "Valid email is required",
+		});
+	}
+
+	try {
+		const invitation = await createProjectInvitation(
+			params.data.projectId,
+			body.data.email,
+			req.user.id,
+		);
+
+		return res.status(201).json({ success: true, invitation });
+	} catch (error) {
+		if (error instanceof Error) {
+			switch (error.message) {
+				case "Project not found":
+					return res
+						.status(404)
+						.json({ success: false, message: error.message });
+				case "You don't have permission to invite project members":
+					return res
+						.status(403)
+						.json({ success: false, message: error.message });
+				case "Project has no default team":
+				case "Invitation already pending":
+					return res
+						.status(409)
+						.json({ success: false, message: error.message });
+			}
+		}
+
+		if (
+			typeof error === "object" &&
+			error !== null &&
+			"code" in error &&
+			error.code === "P2034"
+		) {
+			return res.status(409).json({
+				success: false,
+				message: "A concurrent operation occurred. Please try again",
+			});
+		}
+
+		console.error("Error creating project invitation:", error);
+		return res.status(500).json({
+			success: false,
+			message: "Failed to create project invitation",
 		});
 	}
 }

@@ -356,3 +356,84 @@ export async function deleteIssue(
 
 	return deleteIssue;
 }
+
+export async function createIssueInvitation(
+	projectId: string,
+	issueId: string,
+	email: string,
+	invitedById: string,
+) {
+	const normalizedEmail = email.trim().toLowerCase();
+
+	if (!normalizedEmail) {
+		throw new Error("Valid email is required");
+	}
+
+	return prisma.$transaction(
+		async (tx) => {
+			const issue = await tx.issue.findUnique({
+				where: { id: issueId, projectId },
+				select: {
+					assigneeId: true,
+					team: { select: { id: true, projectId: true } },
+					project: {
+						select: {
+							workspaceId: true,
+							workspace: {
+								select: {
+									members: {
+										where: { userId: invitedById },
+										select: { role: true },
+									},
+								},
+							},
+						},
+					},
+				},
+			});
+
+			if (!issue) {
+				throw new Error("Issue not found in this project");
+			}
+
+			const role = issue.project.workspace.members[0]?.role;
+			if (role !== "OWNER" && role !== "ADMIN") {
+				throw new Error(
+					"You do not have permission to invite issue assignees",
+				);
+			}
+
+			if (!issue.team || issue.team.projectId !== projectId) {
+				throw new Error("Issue must belong to a team in this project");
+			}
+
+			if (issue.assigneeId !== null) {
+				throw new Error("Issue already has an assignee");
+			}
+
+			const target = {
+				workspaceId: issue.project.workspaceId,
+				projectId,
+				teamId: issue.team.id,
+				issueId,
+				email: normalizedEmail,
+				scope: "ISSUE" as const,
+				status: "PENDING" as const,
+			};
+
+			const pendingInvite = await tx.workspaceInvitation.findFirst({
+				where: target,
+				select: { id: true },
+			});
+
+			if (pendingInvite) {
+				throw new Error("Invitation already pending");
+			}
+
+			return tx.workspaceInvitation.create({
+				data: { ...target, invitedById },
+			});
+		},
+		{ isolationLevel: "Serializable" },
+	);
+}

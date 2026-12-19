@@ -1,5 +1,5 @@
 import { prisma } from "@stride/database";
-import { defaultProjectTeam } from "./team.service";
+import { createProjectWithDefaultTeam } from "./project.service";
 import { getLogoSignedUrl } from "./r2.service";
 
 interface createWorkspaceProps {
@@ -42,15 +42,16 @@ export async function createWorkspace(input: createWorkspaceProps) {
 			},
 		});
 
-		const project = await tx.project.create({
-			data: {
+		const project = await createProjectWithDefaultTeam(
+			tx,
+			{
 				name: projectName.trim(),
 				key: normalizedProjectKey,
 				workspaceId: workspace.id,
 				leadId: userId,
-				teams: { create: defaultProjectTeam(userId) },
 			},
-		});
+			userId,
+		);
 
 		await tx.projectMember.create({
 			data: {
@@ -247,6 +248,9 @@ export async function getMyWorkspaceInvitation(userId: string) {
 			status: "PENDING",
 		},
 		include: {
+			project: { select: { id: true, name: true } },
+			team: { select: { id: true, name: true } },
+			issue: { select: { id: true, title: true, number: true } },
 			workspace: {
 				select: {
 					id: true,
@@ -284,17 +288,27 @@ export async function acceptWorkspaceInvitation(
 		});
 
 		if (!user?.email) {
-			throw new Error("User Email not found");
+			throw new Error("Unauthorized to accept this invitation");
 		}
 
 		const invitation = await tx.workspaceInvitation.findUnique({
 			where: {
 				id: invitationId,
 			},
+			include: {
+				team: { select: { id: true, projectId: true } },
+				project: {
+					select: {
+						id: true,
+						workspaceId: true,
+						defaultTeam: { select: { id: true, projectId: true } },
+					},
+				},
+			},
 		});
 
 		if (!invitation) {
-			throw new Error("Invitataion not found");
+			throw new Error("Invitation not found");
 		}
 		if (invitation.status !== "PENDING") {
 			throw new Error("Invitation is no longer pending");
@@ -304,22 +318,76 @@ export async function acceptWorkspaceInvitation(
 			throw new Error("Unauthorized to accept this invitation");
 		}
 
-		await tx.workspaceMember.create({
+		const isIssueInvite = invitation.scope === "ISSUE";
+		const project =
+			invitation.scope === "WORKSPACE" ? null : invitation.project;
+		const team =
+			invitation.scope === "TEAM" || isIssueInvite
+				? invitation.team
+				: project?.defaultTeam;
+		if (
+			invitation.scope !== "WORKSPACE" &&
+			(!project ||
+				project.workspaceId !== invitation.workspaceId ||
+				team?.projectId !== project.id)
+		) {
+			throw new Error(
+				invitation.scope === "PROJECT"
+					? "Invited project has no valid default team"
+					: "Invited team does not belong to this project and workspace",
+			);
+		}
+
+		const acceptedInvitation = await tx.workspaceInvitation.update({
+			where: { id: invitationId, status: "PENDING" },
+			data: { status: "ACCEPTED" },
+		});
+
+		await tx.workspaceMember.createMany({
 			data: {
 				workspaceId: invitation.workspaceId,
 				userId,
 				role: "MEMBER",
 			},
+			skipDuplicates: true,
 		});
 
-		return tx.workspaceInvitation.update({
-			where: {
-				id: invitationId,
-			},
-			data: {
-				status: "ACCEPTED",
-			},
-		});
+		if (project && team) {
+			await tx.projectMember.createMany({
+				data: { projectId: project.id, userId, role: "MEMBER" },
+				skipDuplicates: true,
+			});
+			await tx.teamMember.createMany({
+				data: { teamId: team.id, userId, role: "MEMBER" },
+				skipDuplicates: true,
+			});
+		}
+
+		if (isIssueInvite) {
+			if (!invitation.issueId || !project || !team) {
+				throw new Error(
+					"Issue invitation no longer matches the issue or assignee",
+				);
+			}
+
+			const assignment = await tx.issue.updateMany({
+				where: {
+					id: invitation.issueId,
+					projectId: project.id,
+					teamId: team.id,
+					OR: [{ assigneeId: null }, { assigneeId: userId }],
+				},
+				data: { assigneeId: userId },
+			});
+
+			if (assignment.count !== 1) {
+				throw new Error(
+					"Issue invitation no longer matches the issue or assignee",
+				);
+			}
+		}
+
+		return acceptedInvitation;
 	});
 }
 

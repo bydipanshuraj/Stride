@@ -11,6 +11,7 @@ import {
 	patchTeam,
 	removeTeam,
 	addMembersToTeam,
+	inviteTeamMember,
 	removeMembersFromTeam,
 	patchTeamMemberRole,
 } from "../controllers/teams/controller.team";
@@ -51,6 +52,12 @@ router.post(
 	"/:workspaceId/teams/:teamId/members",
 	authMiddleware,
 	addMembersToTeam,
+);
+
+router.post(
+	"/:workspaceId/teams/:teamId/invitations",
+	authMiddleware,
+	inviteTeamMember,
 );
 
 router.delete(

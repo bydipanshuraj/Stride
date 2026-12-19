@@ -11,6 +11,7 @@ import {
 	updateTeam,
 	deleteTeam,
 	addTeamMembers,
+	createTeamInvitation,
 	removeTeamMembers,
 	updateTeamMemberRole,
 } from "../../services/team.service";
@@ -121,6 +122,13 @@ const teamMemberRoleSchema = z.object(
 	{ error: "Invalid request body" },
 );
 
+const teamInvitationSchema = z.object({
+	email: z
+		.string({ error: "Valid email is required" })
+		.trim()
+		.pipe(z.email({ error: "Valid email is required" })),
+});
+
 function handleTeamError(res: Response, error: unknown) {
 	if (error instanceof z.ZodError) {
 		return res.status(400).json({
@@ -179,6 +187,7 @@ function handleTeamError(res: Response, error: unknown) {
 		];
 
 		const conflictErrors = [
+			"invitation already pending",
 			"already member of this team",
 			"user already member of the team",
 			"assign another team admin before leaving the team",
@@ -189,6 +198,7 @@ function handleTeamError(res: Response, error: unknown) {
 		];
 
 		const badRequestErrors = [
+			"email is required",
 			"no users selected",
 			"some users are not members of the workspace",
 			"some users are not members of the team",
@@ -495,6 +505,30 @@ export async function addMembersToTeam(req: Request, res: Response) {
 			message: "Team members added successfully",
 			count: result.count,
 		});
+	} catch (error) {
+		return handleTeamError(res, error);
+	}
+}
+
+export async function inviteTeamMember(req: Request, res: Response) {
+	try {
+		if (!req.user) {
+			return res.status(401).json({
+				success: false,
+				message: "User not found",
+			});
+		}
+
+		const { workspaceId, teamId } = teamParamsSchema.parse(req.params);
+		const { email } = teamInvitationSchema.parse(req.body);
+		const invitation = await createTeamInvitation(
+			workspaceId,
+			teamId,
+			email,
+			req.user.id,
+		);
+
+		return res.status(201).json({ success: true, invitation });
 	} catch (error) {
 		return handleTeamError(res, error);
 	}

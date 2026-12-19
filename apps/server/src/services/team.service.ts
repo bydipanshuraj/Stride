@@ -589,6 +589,68 @@ export async function addTeamMembers(
 	return newMembers;
 }
 
+export async function createTeamInvitation(
+	workspaceId: string,
+	teamId: string,
+	email: string,
+	invitedById: string,
+) {
+	const normalizedEmail = email.trim().toLowerCase();
+
+	if (!normalizedEmail) {
+		throw new Error("Email is required");
+	}
+
+	return prisma.$transaction(
+		async (tx) => {
+			const membership = await tx.workspaceMember.findUnique({
+				where: {
+					userId_workspaceId: { userId: invitedById, workspaceId },
+				},
+				select: { role: true },
+			});
+
+			if (membership?.role !== "OWNER" && membership?.role !== "ADMIN") {
+				throw new Error(
+					"You do not have permission to invite team members",
+				);
+			}
+
+			const team = await tx.team.findUnique({
+				where: { id: teamId, project: { workspaceId } },
+				select: { projectId: true },
+			});
+
+			if (!team) {
+				throw new Error("Team not found in this workspace");
+			}
+
+			const target = {
+				workspaceId,
+				projectId: team.projectId,
+				teamId,
+				email: normalizedEmail,
+				scope: "TEAM" as const,
+				status: "PENDING" as const,
+			};
+
+			const pendingInvite = await tx.workspaceInvitation.findFirst({
+				where: target,
+				select: { id: true },
+			});
+
+			if (pendingInvite) {
+				throw new Error("Invitation already pending");
+			}
+
+			return tx.workspaceInvitation.create({
+				data: { ...target, invitedById },
+			});
+		},
+		{ isolationLevel: "Serializable" },
+	);
+}
+
 export async function removeTeamMembers(
 	workspaceId: string,
 	teamId: string,

@@ -3,6 +3,23 @@ import { defaultProjectTeam } from "./team.service";
 import { Prisma } from "../../../../packages/database/generated/prisma/client";
 type ProjectHealth = "ON_TRACK" | "AT_RISK" | "OFF_TRACK";
 
+export async function createProjectWithDefaultTeam(
+	tx: Prisma.TransactionClient,
+	data: Omit<Prisma.ProjectUncheckedCreateInput, "teams" | "defaultTeamId">,
+	creatorId: string,
+) {
+	const project = await tx.project.create({ data });
+	const defaultTeam = await tx.team.create({
+		data: { ...defaultProjectTeam(creatorId), projectId: project.id },
+		select: { id: true },
+	});
+
+	return tx.project.update({
+		where: { id: project.id },
+		data: { defaultTeamId: defaultTeam.id },
+	});
+}
+
 export async function createProject(
 	name: string,
 	workspaceId: string,
@@ -75,26 +92,29 @@ export async function createProject(
 		const projectKey = attempt === 1 ? baseKey : `${baseKey}${attempt}`;
 
 		try {
-			project = await prisma.project.create({
-				data: {
-					name,
-					key: projectKey,
-					workspaceId,
-					description,
-					icon,
-					color,
-					leadId: selectedLeadId,
-					status,
-					priority,
-					tags,
-					startDate: new Date(startDate),
-					dueDate: new Date(dueDate),
-					members: {
-						create: projectMembers,
+			project = await prisma.$transaction((tx) =>
+				createProjectWithDefaultTeam(
+					tx,
+					{
+						name,
+						key: projectKey,
+						workspaceId,
+						description,
+						icon,
+						color,
+						leadId: selectedLeadId,
+						status,
+						priority,
+						tags,
+						startDate: new Date(startDate),
+						dueDate: new Date(dueDate),
+						members: {
+							create: projectMembers,
+						},
 					},
-					teams: { create: defaultProjectTeam(userId) },
-				},
-			});
+					userId,
+				),
+			);
 			break;
 		} catch (error) {
 			if (
@@ -532,4 +552,74 @@ export async function getLatestProjectUpdate(
 	});
 
 	return latestUpdate;
+}
+
+export async function createProjectInvitation(
+	projectId: string,
+	email: string,
+	invitedById: string,
+) {
+	const normalizedEmail = email.trim().toLowerCase();
+
+	if (!normalizedEmail) {
+		throw new Error("Email is required");
+	}
+
+	return prisma.$transaction(
+		async (tx) => {
+			const project = await tx.project.findUnique({
+				where: { id: projectId },
+				select: {
+					workspaceId: true,
+					defaultTeam: { select: { projectId: true } },
+					workspace: {
+						select: {
+							members: {
+								where: { userId: invitedById },
+								select: { role: true },
+							},
+						},
+					},
+				},
+			});
+
+			if (!project) {
+				throw new Error("Project not found");
+			}
+
+			const role = project.workspace.members[0]?.role;
+
+			if (role !== "OWNER" && role !== "ADMIN") {
+				throw new Error(
+					"You don't have permission to invite project members",
+				);
+			}
+
+			if (project.defaultTeam?.projectId !== projectId) {
+				throw new Error("Project has no default team");
+			}
+
+			const target = {
+				workspaceId: project.workspaceId,
+				projectId,
+				email: normalizedEmail,
+				scope: "PROJECT" as const,
+				status: "PENDING" as const,
+			};
+
+			const pendingInvite = await tx.workspaceInvitation.findFirst({
+				where: target,
+				select: { id: true },
+			});
+
+			if (pendingInvite) {
+				throw new Error("Invitation already pending");
+			}
+
+			return tx.workspaceInvitation.create({
+				data: { ...target, invitedById },
+			});
+		},
+		{ isolationLevel: "Serializable" },
+	);
 }

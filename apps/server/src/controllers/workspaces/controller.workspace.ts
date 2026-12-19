@@ -460,12 +460,31 @@ export async function acceptInvitation(req: Request, res: Response) {
 				});
 			}
 
-			if (error.message === "Invitation is no longer pending") {
+			if (
+				error.message === "Invitation is no longer pending" ||
+				error.message === "Invited project has no valid default team" ||
+				error.message ===
+					"Invited team does not belong to this project and workspace" ||
+				error.message ===
+					"Issue invitation no longer matches the issue or assignee"
+			) {
 				return res.status(409).json({
 					success: false,
 					message: error.message,
 				});
 			}
+		}
+
+		if (
+			typeof error === "object" &&
+			error !== null &&
+			"code" in error &&
+			error.code === "P2025"
+		) {
+			return res.status(409).json({
+				success: false,
+				message: "Invitation is no longer pending",
+			});
 		}
 
 		return res.status(500).json({

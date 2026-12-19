@@ -6,6 +6,7 @@ import {
 	listProjectMembers,
 	listAvailableProjectMembers,
 	addMembersToProject,
+	inviteProjectMember,
 	postProjectUpdate,
 	listProjectUpdates,
 	getLatestUpdate,
@@ -33,6 +34,8 @@ router.get(
 );
 
 router.post("/:projectId/members", authMiddleware, addMembersToProject);
+
+router.post("/:projectId/invitations", authMiddleware, inviteProjectMember);
 
 router.post("/:projectId/postupdate", authMiddleware, postProjectUpdate);
 
