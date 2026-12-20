@@ -123,10 +123,16 @@ const teamMemberRoleSchema = z.object(
 );
 
 const teamInvitationSchema = z.object({
-	email: z
-		.string({ error: "Valid email is required" })
-		.trim()
-		.pipe(z.email({ error: "Valid email is required" })),
+	emails: z
+		.array(
+			z
+				.string({ error: "Valid email is required" })
+				.trim()
+				.toLowerCase()
+				.pipe(z.email({ error: "Valid email is required" })),
+		)
+		.min(1, "At least one email is required")
+		.max(20, "Maximum 20 emails are allowed"),
 });
 
 function handleTeamError(res: Response, error: unknown) {
@@ -511,24 +517,38 @@ export async function addMembersToTeam(req: Request, res: Response) {
 }
 
 export async function inviteTeamMember(req: Request, res: Response) {
-	try {
-		if (!req.user) {
-			return res.status(401).json({
-				success: false,
-				message: "User not found",
-			});
-		}
 
-		const { workspaceId, teamId } = teamParamsSchema.parse(req.params);
-		const { email } = teamInvitationSchema.parse(req.body);
-		const invitation = await createTeamInvitation(
-			workspaceId,
-			teamId,
-			email,
-			req.user.id,
+	const params = teamParamsSchema.safeParse(req.params);
+	
+	if (!params.success) {
+  return res.status(400).json({
+    success: false,
+    message: params.error.issues[0]?.message,
+  });
+	}
+	
+	const body = teamInvitationSchema.safeParse(req.body);
+	
+	if (!body.success) {
+  return res.status(400).json({
+    success: false,
+    message: body.error.issues[0]?.message,
+  });
+	}
+	
+	try {
+		const { invitations, skippedEmails } = await createTeamInvitation(
+			params.data.workspaceId,
+			params.data.teamId,
+			body.data.emails,
+			req.user!.id,
 		);
 
-		return res.status(201).json({ success: true, invitation });
+		return res.status(201).json({
+			success: true,
+			invitations,
+			skippedEmails,
+		});
 	} catch (error) {
 		return handleTeamError(res, error);
 	}

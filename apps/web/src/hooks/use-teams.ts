@@ -7,6 +7,7 @@ import {
 	getTeamMembers,
 	getUserTeams,
 	getWorkspaceTeams,
+	inviteTeamMember,
 	joinTeam,
 	leaveTeam,
 	removeTeamMembers,
@@ -189,4 +190,13 @@ export function useUpdateTeamMemberRole(workspaceId: string) {
 			});
 		},
 	});
+}
+
+
+
+export function useInviteTeamMember(teamId: string, workspaceId:string) {
+  return useMutation({
+    mutationFn: (emails: string[]) =>
+      inviteTeamMember(workspaceId, teamId, emails),
+  });
 }

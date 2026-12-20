@@ -41,13 +41,17 @@ const projectMembersSchema = z.object({
 });
 
 const projectInvitationSchema = z.object({
-	email: z
-		.string({ error: "Valid email is required" })
-		.trim()
-		.pipe(z.email({ error: "Valid email is required" })),
-});
-
-const projectUpdateSchema = z.object({
+  emails: z
+    .array(
+      z
+        .string({ error: "Valid email is required" })
+        .trim()
+        .toLowerCase()
+        .pipe(z.email({ error: "Valid email is required" })),
+    )
+    .min(1, { error: "At least one email is required" })
+    .max(20, { error: "Maximum 20 emails are allowed" }),
+});const projectUpdateSchema = z.object({
 	content: z
 		.string({ error: "Update content is required" })
 		.trim()
@@ -337,13 +341,18 @@ export async function inviteProjectMember(req: Request, res: Response) {
 	}
 
 	try {
-		const invitation = await createProjectInvitation(
-			params.data.projectId,
-			body.data.email,
-			req.user.id,
-		);
-
-		return res.status(201).json({ success: true, invitation });
+  const { invitations, skippedEmails } =
+    await createProjectInvitation(
+      params.data.projectId,
+      body.data.emails,
+      req.user.id,
+    );
+	
+  return res.status(201).json({
+    success: true,
+    invitations,
+    skippedEmails,
+  });
 	} catch (error) {
 		if (error instanceof Error) {
 			switch (error.message) {

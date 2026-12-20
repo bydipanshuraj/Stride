@@ -25,6 +25,7 @@ import {
 } from "react-icons/ri";
 import { CreateProjectDialog } from "./create-project-dialog";
 import { useState } from "react";
+import { InviteProjectMemberDialog, InviteTeamMemberDialog } from "./invite-project-member-dialog";
 
 export function ProjectSwitcherSkeleton() {
 	return (
@@ -44,7 +45,7 @@ export default function ProjectSwitcher() {
 
 	const [createProjectOpen, setCreateProjectOpen] = useState(false);
 	const [dropdownOpen, setDropdownOpen] = useState(false);
-	const [teamInviteOpen, setTeamInviteOpen] = useState(false);
+	const [projectInviteOpen, setProjectInviteOpen] = useState(false);
 
 	const {
 		data: projects = [],
@@ -175,6 +176,8 @@ export default function ProjectSwitcher() {
 					size="icon"
 					className="size-8 shrink-0 text-muted-foreground hover:text-foreground"
 					aria-label="Invite project members"
+					disabled={!activeProject}
+					onClick={() => setProjectInviteOpen(true)}
 				>
 					<RiUserAddLine className="size-4" />
 				</Button>
@@ -183,6 +186,13 @@ export default function ProjectSwitcher() {
 				open={createProjectOpen}
 				onOpenChange={setCreateProjectOpen}
 			/>
+			{activeProject && (
+				<InviteProjectMemberDialog
+					projectId={activeProject.id}
+					open={projectInviteOpen}
+					onOpenChange={setProjectInviteOpen}
+				/>
+			)}
 		</div>
 	);
 }

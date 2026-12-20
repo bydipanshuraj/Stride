@@ -9,6 +9,7 @@ import {
 } from "react";
 import { Sidebar } from "./sidebar";
 import { WorkspaceRail } from "./workspace-rail";
+import { usePathname } from "next/navigation";
 
 interface AppShellProps {
 	children: ReactNode;
@@ -32,6 +33,8 @@ export function useAppSidebar() {
 export function AppShell({ children }: AppShellProps) {
 	const [sidebarOpen, setSidebarOpen] = useState(true);
 
+	const isInvitationsPage = usePathname() === "/invitations";
+
 	function toggleSidebar() {
 		setSidebarOpen((open) => !open);
 	}
@@ -47,25 +50,29 @@ export function AppShell({ children }: AppShellProps) {
 						/>
 					}
 				>
-					<WorkspaceRail />
+					<WorkspaceRail
+						isInvitationsActive={isInvitationsPage}
+					/>
 				</Suspense>
 
-				<div
-					id="workspace-sidebar"
-					hidden={!sidebarOpen}
-					className="shrink-0"
-				>
-					<Suspense
-						fallback={
-							<aside
-								aria-hidden="true"
-								className="h-full w-60 border-r border-sidebar-border bg-sidebar"
-							/>
-						}
+				{!isInvitationsPage && (
+					<div
+						id="workspace-sidebar"
+						hidden={!sidebarOpen}
+						className="shrink-0"
 					>
-						<Sidebar />
-					</Suspense>
-				</div>
+						<Suspense
+							fallback={
+								<aside
+									aria-hidden="true"
+									className="h-full w-60 border-r border-sidebar-border bg-sidebar"
+								/>
+							}
+						>
+							<Sidebar />
+						</Suspense>
+					</div>
+				)}
 
 				<main className="flex min-w-0 flex-1 flex-col overflow-hidden">
 					{children}

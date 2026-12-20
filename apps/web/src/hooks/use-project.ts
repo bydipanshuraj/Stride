@@ -7,6 +7,7 @@ import {
 	getProjectById,
 	getProjectUpdates,
 	getWorkspaceProjects,
+	inviteProjectMember,
 } from "@/services/project.services";
 import { CreateProjectInput } from "@/types/project";
 import { CreateProjectUpdateInput } from "@/types/project-update";
@@ -114,5 +115,11 @@ export function useCreateProject(workspaceSlug: string) {
 				queryKey: ["workspace-projects", workspaceSlug],
 			});
 		},
+	});
+}
+
+export function useInviteProjectMember(projectId: string) {
+	return useMutation({
+		mutationFn: (emails: string[]) => inviteProjectMember(projectId, emails),
 	});
 }

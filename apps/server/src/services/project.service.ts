@@ -555,71 +555,92 @@ export async function getLatestProjectUpdate(
 }
 
 export async function createProjectInvitation(
-	projectId: string,
-	email: string,
-	invitedById: string,
+  projectId: string,
+  emails: string[],
+  invitedById: string,
 ) {
-	const normalizedEmail = email.trim().toLowerCase();
+  const normalizedEmails = [
+    ...new Set(emails.map((email) => email.trim().toLowerCase())),
+  ];
 
-	if (!normalizedEmail) {
-		throw new Error("Email is required");
-	}
+  if (normalizedEmails.length === 0) {
+    throw new Error("At least one email is required");
+  }
 
-	return prisma.$transaction(
-		async (tx) => {
-			const project = await tx.project.findUnique({
-				where: { id: projectId },
-				select: {
-					workspaceId: true,
-					defaultTeam: { select: { projectId: true } },
-					workspace: {
-						select: {
-							members: {
-								where: { userId: invitedById },
-								select: { role: true },
-							},
-						},
-					},
-				},
-			});
+  return prisma.$transaction(
+    async (tx) => {
+      const project = await tx.project.findUnique({
+        where: { id: projectId },
+        select: {
+          workspaceId: true,
+          defaultTeam: { select: { projectId: true } },
+          workspace: {
+            select: {
+              members: {
+                where: { userId: invitedById },
+                select: { role: true },
+              },
+            },
+          },
+        },
+      });
 
-			if (!project) {
-				throw new Error("Project not found");
-			}
+      if (!project) {
+        throw new Error("Project not found");
+      }
 
-			const role = project.workspace.members[0]?.role;
+      const role = project.workspace.members[0]?.role;
 
-			if (role !== "OWNER" && role !== "ADMIN") {
-				throw new Error(
-					"You don't have permission to invite project members",
-				);
-			}
+      if (role !== "OWNER" && role !== "ADMIN") {
+        throw new Error(
+          "You don't have permission to invite project members",
+        );
+      }
 
-			if (project.defaultTeam?.projectId !== projectId) {
-				throw new Error("Project has no default team");
-			}
+      if (project.defaultTeam?.projectId !== projectId) {
+        throw new Error("Project has no default team");
+      }
 
-			const target = {
-				workspaceId: project.workspaceId,
-				projectId,
-				email: normalizedEmail,
-				scope: "PROJECT" as const,
-				status: "PENDING" as const,
-			};
+      const target = {
+        workspaceId: project.workspaceId,
+        projectId,
+        scope: "PROJECT" as const,
+        status: "PENDING" as const,
+      };
 
-			const pendingInvite = await tx.workspaceInvitation.findFirst({
-				where: target,
-				select: { id: true },
-			});
+      const pendingInvites = await tx.workspaceInvitation.findMany({
+        where: {
+          ...target,
+          email: { in: normalizedEmails },
+        },
+        select: { email: true },
+      });
 
-			if (pendingInvite) {
-				throw new Error("Invitation already pending");
-			}
+      const pendingEmails = new Set(
+        pendingInvites.map((invitation) => invitation.email),
+      );
 
-			return tx.workspaceInvitation.create({
-				data: { ...target, invitedById },
-			});
-		},
-		{ isolationLevel: "Serializable" },
-	);
+      const newEmails = normalizedEmails.filter(
+        (email) => !pendingEmails.has(email),
+      );
+
+      if (newEmails.length === 0) {
+        throw new Error("Invitation already pending");
+      }
+
+      const invitations = await tx.workspaceInvitation.createManyAndReturn({
+        data: newEmails.map((email) => ({
+          ...target,
+          email,
+          invitedById,
+        })),
+      });
+
+      return {
+        invitations,
+        skippedEmails: [...pendingEmails],
+      };
+    },
+    { isolationLevel: "Serializable" },
+  );
 }

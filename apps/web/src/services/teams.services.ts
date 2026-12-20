@@ -299,3 +299,30 @@ export async function updateTeamMemberRole(
 		throw new Error(data.message || "Failed to update team member role");
 	}
 }
+
+export async function inviteTeamMember(
+	workspaceId: string,
+	teamId: string,
+	emails: string[],
+) {
+	const response = await fetch(
+		`${process.env.NEXT_PUBLIC_API_URL}/workspaces/${encodeURIComponent(workspaceId)}/teams/${encodeURIComponent(teamId)}/invitations`,
+		{
+			method: "POST",
+			credentials: "include",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ emails }),
+		},
+	);
+
+	const data = await response.json();
+
+	if (!response.ok) {
+		throw new Error(data.message || "Failed to invite team member");
+	}
+
+	return {
+		invitations: data.invitations,
+		skippedEmails: data.skippedEmails,
+	};
+}

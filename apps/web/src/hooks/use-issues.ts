@@ -5,6 +5,7 @@ import {
 	createIssue,
 	updateIssueStatus,
 	type CreateIssueInput,
+	inviteIssueAssignee,
 } from "@/services/issue.services";
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -72,5 +73,12 @@ export function useUpdateIssueStatus(projectId: string) {
 		onSettled: () => {
 			return queryClient.invalidateQueries({ queryKey });
 		},
+	});
+}
+
+export function useInviteIssueAssignee(projectId: string, issueId: string) {
+	return useMutation({
+		mutationFn: (email: string) =>
+			inviteIssueAssignee(projectId, issueId, email),
 	});
 }
