@@ -245,12 +245,28 @@ export async function getMyWorkspaceInvitation(userId: string) {
 	return prisma.workspaceInvitation.findMany({
 		where: {
 			email: user.email.trim().toLowerCase(),
-			
 		},
 		include: {
-			project: { select: { id: true, name: true } },
-			team: { select: { id: true, name: true } },
-			issue: { select: { id: true, title: true, number: true } },
+			project: {
+				select: {
+					id: true,
+					name: true,
+					icon: true,
+					color: true,
+					priority: true,
+					status: true,
+				},
+			},
+			team: { select: { id: true, name: true, icon: true, color: true } },
+			issue: {
+				select: {
+					id: true,
+					title: true,
+					number: true,
+					icon: true,
+					color: true,
+				},
+			},
 			workspace: {
 				select: {
 					id: true,

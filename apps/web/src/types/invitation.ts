@@ -1,3 +1,8 @@
+import type {
+	ProjectPriority,
+	ProjectStatus,
+} from "@/constants/project-config";
+
 export type Invitation = {
 	id: string;
 	email: string;
@@ -15,24 +20,30 @@ export type Invitation = {
 	project: {
 		id: string;
 		name: string;
+		icon: string;
+		color: string;
+		priority: ProjectPriority;
+		status: ProjectStatus;
 	} | null;
 
 	team: {
 		id: string;
 		name: string;
+		icon: string;
+		color: string;
 	} | null;
 
 	issue: {
 		id: string;
 		title: string;
 		number: number | null;
+		icon: string;
+		color: string;
 	} | null;
-	
+
 	invitedBy: {
 		id: string;
 		name: string;
 		imageUrl: string | null;
 	};
-
-
 };

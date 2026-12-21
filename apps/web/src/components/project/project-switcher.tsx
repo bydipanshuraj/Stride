@@ -25,7 +25,7 @@ import {
 } from "react-icons/ri";
 import { CreateProjectDialog } from "./create-project-dialog";
 import { useState } from "react";
-import { InviteProjectMemberDialog, InviteTeamMemberDialog } from "./invite-project-member-dialog";
+import { InviteProjectMemberDialog } from "./invite-project-member-dialog";
 
 export function ProjectSwitcherSkeleton() {
 	return (
