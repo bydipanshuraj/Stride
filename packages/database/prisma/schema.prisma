@@ -20,8 +20,8 @@ enum AuthProvider {
 
 enum ProjectStatus {
     PLANNED
-    ACTIVE
-    ON_HOLD
+    IN_PROGRESS
+    BACKLOG
     COMPLETED
     CANCELLED
 }

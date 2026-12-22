@@ -1,4 +1,6 @@
-import { priorityConfig, statusConfig } from "@/constants/project-config";
+import { AnimatedStatusIcon } from "@/components/shared/animated-status-icon";
+import { priorityConfig } from "@/constants/priority-config";
+import { statusConfig } from "@/constants/project-config";
 import { EntityIcon } from "@/components/appearance/entity-icon";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -53,7 +55,6 @@ export function InvitationCard({ invitation }: { invitation: Invitation }) {
 		scope === "PROJECT" && project
 			? statusConfig[project.status]
 			: undefined;
-	const ProjectStatusIcon = projectStatus?.Icon;
 	const context = [
 		scope !== "WORKSPACE" ? workspace.name : null,
 		project?.name,
@@ -67,27 +68,29 @@ export function InvitationCard({ invitation }: { invitation: Invitation }) {
 		<li
 			className={`flex min-h-10 w-full items-center gap-x-2 gap-y-1 rounded-lg px-2 py-1.5 hover:bg-accent sm:pr-4 ${scope === "PROJECT" ? "" : "flex-wrap"}`}
 		>
-			<span
-				className="flex w-7 shrink-0 items-center justify-center text-muted-foreground"
-				aria-hidden="true"
-			>
-				{scope === "WORKSPACE" && workspace.logoUrl ? (
-					<Avatar size="xs">
-						<AvatarImage src={workspace.logoUrl} alt="" />
-						<AvatarFallback>
-							<FallbackIcon className="size-4" />
-						</AvatarFallback>
-					</Avatar>
-				) : entity?.icon ? (
-					<EntityIcon
-						icon={entity.icon}
-						color={entity.color}
-						className="size-4"
-					/>
-				) : (
-					<FallbackIcon className="size-4" />
-				)}
-			</span>
+			{scope !== "PROJECT" && (
+				<span
+					className="flex w-7 shrink-0 items-center justify-center text-muted-foreground"
+					aria-hidden="true"
+				>
+					{scope === "WORKSPACE" && workspace.logoUrl ? (
+						<Avatar size="xs">
+							<AvatarImage src={workspace.logoUrl} alt="" />
+							<AvatarFallback>
+								<FallbackIcon className="size-4" />
+							</AvatarFallback>
+						</Avatar>
+					) : entity?.icon ? (
+						<EntityIcon
+							icon={entity.icon}
+							color={entity.color}
+							className="size-4"
+						/>
+					) : (
+						<FallbackIcon className="size-4" />
+					)}
+				</span>
+			)}
 
 			<div className="min-w-0 flex-1">
 				<div className="flex min-w-0 items-center gap-2">
@@ -101,15 +104,15 @@ export function InvitationCard({ invitation }: { invitation: Invitation }) {
 					<p className="truncate text-sm" title={title}>
 						{title}
 					</p>
-					{ProjectStatusIcon && projectStatus && (
+					{projectStatus && (
 						<span
 							title={projectStatus.label}
 							className="shrink-0 text-muted-foreground"
 						>
-							<ProjectStatusIcon
+							<AnimatedStatusIcon
+								status={projectStatus.iconStatus}
 								className="size-4"
-								role="img"
-								aria-label={projectStatus.label}
+								decorative
 							/>
 						</span>
 					)}

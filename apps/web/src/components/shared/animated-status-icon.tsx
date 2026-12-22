@@ -3,6 +3,8 @@
 import type { Issue } from "@/types/issue";
 import { useEffect, useState, type CSSProperties } from "react";
 
+export type AnimatedStatus = Issue["status"] | "CANCELLED";
+
 const config = {
 	BACKLOG: {
 		color: "#82747e",
@@ -29,8 +31,9 @@ const config = {
 		progress: 100,
 		label: "Done",
 	},
+	CANCELLED: { color: "#e5484d", progress: 100, label: "Cancelled" },
 } satisfies Record<
-	Issue["status"],
+	AnimatedStatus,
 	{ color: string; progress: number; label: string }
 >;
 
@@ -45,7 +48,7 @@ const particles = Array.from({ length: 9 }, (_, i) => {
 });
 
 type AnimatedStatusIconProps = {
-	status: Issue["status"];
+	status: AnimatedStatus;
 	size?: number;
 	className?: string;
 	decorative?: boolean;
@@ -216,9 +219,11 @@ export function AnimatedStatusIcon({
 
 					<path
 						d={
-							status === "REVIEW"
-								? "M10 14.5 Q12 15.5 14 13.5"
-								: "M10 14 Q12 16 14 14"
+							status === "CANCELLED"
+								? "M10 15 H14"
+								: status === "REVIEW"
+									? "M10 14.5 Q12 15.5 14 13.5"
+									: "M10 14 Q12 16 14 14"
 						}
 						fill="none"
 						stroke="currentColor"

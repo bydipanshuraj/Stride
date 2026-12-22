@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { Check, type LucideIcon } from "lucide-react";
+import type { IconType } from "react-icons";
 import { useState, type ReactNode } from "react";
 
 export const fieldButtonClass =
@@ -16,7 +17,7 @@ export const activeFieldClass = "bg-primary/8 text-primary hover:bg-primary/15";
 
 export type FieldOption = {
 	label: string;
-	Icon?: LucideIcon;
+	Icon?: LucideIcon | IconType;
 	buttonClassName?: string;
 };
 

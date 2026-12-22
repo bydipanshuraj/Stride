@@ -30,7 +30,7 @@ const createProjectSchema = z
 		leadId: nonEmptyText.nullish(),
 		memberIds: z.array(nonEmptyText).optional(),
 		status: z.enum(
-			["PLANNED", "ACTIVE", "ON_HOLD", "COMPLETED", "CANCELLED"],
+			["PLANNED", "IN_PROGRESS", "BACKLOG", "COMPLETED", "CANCELLED"],
 			{ error: "Invalid project status" },
 		),
 		priority: z.enum(["LOW", "MEDIUM", "HIGH", "URGENT"], {

@@ -9,6 +9,8 @@ import { CreationDialogTitle } from "@/components/shared/creation-dialog-title";
 import { ProjectAppearancePicker } from "@/components/appearance/project-appearance-picker";
 import { useWorkspace, useWorkspaceMembers } from "@/hooks/use-workspace";
 import { useParams } from "next/navigation";
+import { AnimatedStatusIcon } from "@/components/shared/animated-status-icon";
+import { priorityConfig } from "@/constants/priority-config";
 import { useState, type SubmitEvent } from "react";
 import { Input } from "../ui/input";
 import { Button } from "../ui/button";
@@ -16,7 +18,6 @@ import { OptionField } from "@/components/shared/form-fields/option-field";
 import { DateRangeField } from "@/components/shared/form-fields/date-field";
 import { PersonField } from "@/components/shared/form-fields/person-field";
 import {
-	priorityConfig,
 	statusConfig,
 	type ProjectPriority,
 	type ProjectStatus,
@@ -179,6 +180,13 @@ export function CreateProjectDialog({
 							options={statusConfig}
 							value={status}
 							onChange={setStatus}
+							renderIcon={(value, className) => (
+								<AnimatedStatusIcon
+									status={statusConfig[value].iconStatus}
+									className={className}
+									decorative
+								/>
+							)}
 						/>
 						<OptionField
 							label="Priority"

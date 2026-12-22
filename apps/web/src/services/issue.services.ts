@@ -84,8 +84,11 @@ export async function createIssue(
 	return data.issue;
 }
 
-export async function inviteIssueAssignee(projectId:string, issueId:string, email:string) {
-	
+export async function inviteIssueAssignee(
+	projectId: string,
+	issueId: string,
+	email: string,
+) {
 	const response = await fetch(
 		`${process.env.NEXT_PUBLIC_API_URL}/projects/${encodeURIComponent(projectId)}/issues/${encodeURIComponent(issueId)}/invitations`,
 		{
@@ -96,11 +99,31 @@ export async function inviteIssueAssignee(projectId:string, issueId:string, emai
 		},
 	);
 
-
 	const data = await response.json();
 	if (!response.ok) {
 		throw new Error(data.message ?? "Failed to send issue invitation");
 	}
 
 	return data.invitation;
+}
+
+export async function updateIssueAssignee(
+	projectId: string,
+	issueId: string,
+	assigneeId: string,
+) {
+	const response = await fetch(
+		`${process.env.NEXT_PUBLIC_API_URL}/projects/${encodeURIComponent(projectId)}/issues/${encodeURIComponent(issueId)}`,
+		{
+			method: "PATCH",
+			credentials: "include",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ assigneeId }),
+		},
+	);
+
+	if (!response.ok) {
+		const data = await response.json().catch(() => null);
+		throw new Error(data?.message ?? "Failed to assign issue");
+	}
 }

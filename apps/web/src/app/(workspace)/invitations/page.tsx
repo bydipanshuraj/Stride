@@ -13,7 +13,6 @@ import {
 } from "react-icons/ri";
 import { useInvitations } from "@/hooks/use-invitations";
 import { InvitationCard } from "@/components/invitations/invitation-card";
-import { WorkspacePageHeader } from "@/components/layout/workspace-page-header";
 import { StatusGroup } from "@/components/shared/status-group";
 
 const views = [
@@ -138,17 +137,13 @@ function InvitationTabs() {
 export default function InvitationsPage() {
 	return (
 		<div className="flex min-h-0 flex-1 flex-col">
-			<WorkspacePageHeader
-				title={
-					<span className="flex items-center gap-2">
-						<RiMailLine
-							aria-hidden="true"
-							className="size-4 text-muted-foreground"
-						/>
-						Invitations
-					</span>
-				}
-			/>
+			<header className="flex h-12 shrink-0 items-center gap-2 border-b border-border px-4">
+				<RiMailLine
+					aria-hidden="true"
+					className="size-4 text-muted-foreground"
+				/>
+				<h1 className="text-sm font-medium">Invitations</h1>
+			</header>
 			<Suspense fallback={null}>
 				<InvitationTabs />
 			</Suspense>

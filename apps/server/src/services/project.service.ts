@@ -29,7 +29,7 @@ export async function createProject(
 	color: string,
 	leadId: string | null | undefined,
 	memberIds: string[] | undefined,
-	status: "PLANNED" | "ACTIVE" | "ON_HOLD" | "COMPLETED" | "CANCELLED",
+	status: "PLANNED" | "IN_PROGRESS" | "BACKLOG" | "COMPLETED" | "CANCELLED",
 	priority: "LOW" | "MEDIUM" | "HIGH" | "URGENT",
 	tags: string[],
 	dueDate: string,

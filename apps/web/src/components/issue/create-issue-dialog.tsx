@@ -18,7 +18,7 @@ import {
 	creationDialogClassName,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { priorityConfig } from "@/constants/project-config";
+import { priorityConfig } from "@/constants/priority-config";
 import { useCreateIssue } from "@/hooks/use-issues";
 import { useProject } from "@/hooks/use-project";
 import { useTeams } from "@/hooks/use-teams";
