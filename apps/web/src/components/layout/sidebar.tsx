@@ -7,16 +7,16 @@ import { SidebarProfile } from "./sidebar-profile";
 import { SidebarTeams } from "./sidebar-teams";
 
 import {
-	RiInbox2Line,
-	RiCheckboxCircleLine,
-	RiCircleLine,
-	RiTeamLine,
-	RiQuestionLine,
-	RiArrowRightSLine,
-	RiAddLine,
-	RiWechat2Fill,
-	RiDashboardLine,
-} from "react-icons/ri";
+	TbInbox,
+	TbCircleCheck,
+	TbCircleDot,
+	TbUsers,
+	TbHelpCircle,
+	TbChevronRight,
+	TbPlus,
+	TbMessages,
+	TbLayoutDashboard,
+} from "react-icons/tb";
 import ProjectSwitcher from "../project/project-switcher";
 import { Button } from "../ui/button";
 import { CreateTeamDialog } from "../team/create-team-dialog";
@@ -57,21 +57,21 @@ export function Sidebar({ counts }: SidebarProps) {
 						className="flex flex-col gap-0.5"
 					>
 						<SidebarItem
-							icon={<RiInbox2Line />}
+							icon={<TbInbox />}
 							label="Inbox"
 							href="/inbox"
 							count={counts?.inbox}
 						/>
 
 						<SidebarItem
-							icon={<RiCheckboxCircleLine />}
+							icon={<TbCircleCheck />}
 							label="My issues"
 							href="/my-issues"
 							count={counts?.myIssues}
 						/>
 
 						<SidebarItem
-							icon={<RiWechat2Fill />}
+							icon={<TbMessages />}
 							label="Chats"
 							href="/chat"
 							count={counts?.chats}
@@ -80,7 +80,7 @@ export function Sidebar({ counts }: SidebarProps) {
 
 					<SidebarSection title="project">
 						<SidebarItem
-							icon={<RiDashboardLine />}
+							icon={<TbLayoutDashboard />}
 							label="Overview"
 							href={
 								projectId
@@ -91,7 +91,7 @@ export function Sidebar({ counts }: SidebarProps) {
 						/>
 						{projectId && (
 							<SidebarItem
-								icon={<RiCircleLine />}
+								icon={<TbCircleDot />}
 								label="Issues"
 								href={`/projects/${encodeURIComponent(projectId)}/issues`}
 							/>
@@ -99,7 +99,7 @@ export function Sidebar({ counts }: SidebarProps) {
 
 						{projectId && (
 							<SidebarItem
-								icon={<RiTeamLine />}
+								icon={<TbUsers />}
 								label="Members"
 								href={`/projects/${encodeURIComponent(projectId)}/members`}
 							/>
@@ -116,7 +116,7 @@ export function Sidebar({ counts }: SidebarProps) {
 							onClick={() => setOpenTeams(true)}
 							className="h-8 w-full justify-start gap-1.5 px-2 text-[15px] font-normal text-muted-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-foreground"
 						>
-							<RiAddLine className="size-4" />
+							<TbPlus className="size-4" />
 							Create team
 						</Button>
 					</SidebarSection>
@@ -124,7 +124,7 @@ export function Sidebar({ counts }: SidebarProps) {
 
 				<div className="flex shrink-0 flex-col gap-0.5 pt-3">
 					<SidebarItem
-						icon={<RiQuestionLine />}
+						icon={<TbHelpCircle />}
 						label="Support"
 						href="/support"
 					/>
@@ -155,7 +155,7 @@ function SidebarSection({
 			<summary className="flex h-8 cursor-pointer list-none select-none items-center gap-1 rounded-md px-2 text-[15px] text-muted-foreground transition-colors hover:text-sidebar-foreground hover:bg-sidebar-accent/60 [&::-webkit-details-marker]:hidden">
 				<span>{title}</span>
 
-				<RiArrowRightSLine className="size-4 shrink-0 transition-transform duration-150 group-open/section:rotate-90 motion-reduce:transition-none" />
+				<TbChevronRight className="size-4 shrink-0 transition-transform duration-150 group-open/section:rotate-90 motion-reduce:transition-none" />
 			</summary>
 
 			<nav aria-label={title} className="mt-1 flex flex-col gap-0.5">

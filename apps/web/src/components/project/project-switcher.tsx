@@ -16,13 +16,13 @@ import {
 } from "../ui/dropdown-menu";
 
 import {
-	RiExpandUpDownLine,
-	RiCheckLine,
-	RiAddLine,
-	RiSettings3Line,
-	RiSearchLine,
-	RiUserAddLine,
-} from "react-icons/ri";
+	TbSelector,
+	TbCheck,
+	TbPlus,
+	TbSettings,
+	TbSearch,
+	TbUserPlus,
+} from "react-icons/tb";
 import { CreateProjectDialog } from "./create-project-dialog";
 import { useState } from "react";
 import { InviteProjectMemberDialog } from "./invite-project-member-dialog";
@@ -99,7 +99,7 @@ export default function ProjectSwitcher() {
 									: "Select project")}
 						</span>
 
-						<RiExpandUpDownLine className="size-4 shrink-0 text-muted-foreground" />
+						<TbSelector className="size-4 shrink-0 text-muted-foreground" />
 					</Button>
 				</DropdownMenuTrigger>
 
@@ -129,7 +129,7 @@ export default function ProjectSwitcher() {
 									</span>
 
 									{isActive && (
-										<RiCheckLine className="size-4 shrink-0 text-muted-foreground" />
+										<TbCheck className="size-4 shrink-0 text-muted-foreground" />
 									)}
 								</Link>
 							</DropdownMenuItem>
@@ -147,13 +147,13 @@ export default function ProjectSwitcher() {
 					<DropdownMenuItem
 						onSelect={() => setCreateProjectOpen(true)}
 					>
-						<RiAddLine className="size-4" />
+						<TbPlus className="size-4" />
 						Create Project
 					</DropdownMenuItem>
 
 					{activeProject && (
 						<DropdownMenuItem disabled>
-							<RiSettings3Line className="size-4" />
+							<TbSettings className="size-4" />
 							<span>Project settings</span>
 						</DropdownMenuItem>
 					)}
@@ -167,7 +167,7 @@ export default function ProjectSwitcher() {
 					className="size-8 shrink-0 text-muted-foreground hover:text-foreground group"
 					aria-label="Search"
 				>
-					<RiSearchLine className="size-4 transition-transform duration-700 ease-in-out group-hover:transform-[rotate3d(1,1,0,360deg)]" />
+					<TbSearch className="size-4 transition-transform duration-700 ease-in-out group-hover:transform-[rotate3d(1,1,0,360deg)]" />
 				</Button>
 
 				<Button
@@ -179,7 +179,7 @@ export default function ProjectSwitcher() {
 					disabled={!activeProject}
 					onClick={() => setProjectInviteOpen(true)}
 				>
-					<RiUserAddLine className="size-4" />
+					<TbUserPlus className="size-4" />
 				</Button>
 			</div>
 			<CreateProjectDialog

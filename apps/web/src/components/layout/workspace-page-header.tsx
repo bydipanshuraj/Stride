@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { RiSidebarFoldLine, RiSidebarUnfoldLine } from "react-icons/ri";
+import { TbLayoutSidebarLeftCollapse, TbLayoutSidebarLeftExpand } from "react-icons/tb";
 import { Button } from "@/components/ui/button";
 import { useAppSidebar } from "./app-shell";
 
@@ -13,7 +13,7 @@ export function WorkspacePageHeader({
 	actions?: ReactNode;
 }) {
 	const { sidebarOpen, toggleSidebar } = useAppSidebar();
-	const SidebarIcon = sidebarOpen ? RiSidebarFoldLine : RiSidebarUnfoldLine;
+	const SidebarIcon = sidebarOpen ? TbLayoutSidebarLeftCollapse : TbLayoutSidebarLeftExpand;
 
 	return (
 		<header className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-border px-4">

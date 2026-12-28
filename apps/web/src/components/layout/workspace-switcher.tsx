@@ -22,16 +22,16 @@ import {
 } from "../ui/dropdown-menu";
 
 import {
-	RiArrowDownSLine,
-	RiSearchLine,
-	RiSideBarLine,
-	RiSettings3Line,
-	RiUserAddLine,
-	RiArrowLeftRightLine,
-	RiAddLine,
-	RiCheckLine,
-	RiLogoutBoxRLine,
-} from "react-icons/ri";
+	TbChevronDown,
+	TbSearch,
+	TbLayoutSidebar,
+	TbSettings,
+	TbUserPlus,
+	TbArrowsExchange,
+	TbPlus,
+	TbCheck,
+	TbLogout,
+} from "react-icons/tb";
 import { useLogout, useUser } from "@/hooks/use-user";
 
 export function WorkspaceSwitcher() {
@@ -75,20 +75,20 @@ export function WorkspaceSwitcher() {
 							{workspace.name}
 						</span>
 
-						<RiArrowDownSLine className="size-4 shrink-0 text-muted-foreground" />
+						<TbChevronDown className="size-4 shrink-0 text-muted-foreground" />
 					</Button>
 				</DropdownMenuTrigger>
 
 				<DropdownMenuContent align="start" className="w-56">
 					<DropdownMenuItem asChild>
 						<Link href={`/${workspaceSlug}/settings`}>
-							<RiSettings3Line />
+							<TbSettings />
 							Settings
 						</Link>
 					</DropdownMenuItem>
 
 					<DropdownMenuItem>
-						<RiUserAddLine />
+						<TbUserPlus />
 						Invite members
 					</DropdownMenuItem>
 
@@ -96,7 +96,7 @@ export function WorkspaceSwitcher() {
 
 					<DropdownMenuSub>
 						<DropdownMenuSubTrigger>
-							<RiArrowLeftRightLine />
+							<TbArrowsExchange />
 							Switch workspace
 						</DropdownMenuSubTrigger>
 
@@ -129,7 +129,7 @@ export function WorkspaceSwitcher() {
 										</span>
 
 										{item.slug === workspaceSlug && (
-											<RiCheckLine className="ml-auto shrink-0" />
+											<TbCheck className="ml-auto shrink-0" />
 										)}
 									</Link>
 								</DropdownMenuItem>
@@ -138,7 +138,7 @@ export function WorkspaceSwitcher() {
 							<DropdownMenuItem
 								onSelect={() => setCreateWorkspaceOpen(true)}
 							>
-								<RiAddLine />
+								<TbPlus />
 								Create workspace
 							</DropdownMenuItem>
 						</DropdownMenuSubContent>
@@ -148,7 +148,7 @@ export function WorkspaceSwitcher() {
 						disabled={logout.isPending}
 						onSelect={() => logout.mutate()}
 					>
-						<RiLogoutBoxRLine />
+						<TbLogout />
 						{logout.isPending ? "Logging out..." : "Log out"}
 					</DropdownMenuItem>
 				</DropdownMenuContent>
@@ -166,7 +166,7 @@ export function WorkspaceSwitcher() {
 				aria-label="Search"
 				className="size-8 shrink-0 text-muted-foreground hover:text-sidebar-foreground ml-auto hover:bg-sidebar-accent/60"
 			>
-				<RiSearchLine className="size-4" />
+				<TbSearch className="size-4" />
 			</Button>
 
 			<Button
@@ -176,7 +176,7 @@ export function WorkspaceSwitcher() {
 				aria-label="Collapse sidebar"
 				className="size-8 shrink-0 text-muted-foreground hover:text-sidebar-foreground hover:bg-sidebar-accent/60"
 			>
-				<RiSideBarLine className="size-4" />
+				<TbLayoutSidebar className="size-4" />
 			</Button>
 		</div>
 	);

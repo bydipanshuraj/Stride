@@ -43,7 +43,7 @@ export function SidebarItem({
 		>
 			<span
 				className={cn(
-					"flex size-5 shrink-0 items-center justify-center text-muted-foreground transition-colors group-hover:text-sidebar-foreground [&>svg]:size-4",
+					"flex size-5 shrink-0 items-center justify-center text-muted-foreground transition-colors group-hover:text-sidebar-foreground [&>svg]:size-[18px]",
 					active && "text-sidebar-foreground",
 				)}
 			>

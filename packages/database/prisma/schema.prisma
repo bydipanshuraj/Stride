@@ -99,6 +99,7 @@ model User {
     ledProjects              Project[]             @relation("ProjectLead")
     projectUpdates           ProjectUpdate[]
     teamMemberships          TeamMember[]
+    lastSeenAt DateTime?
 
     assignedIssues Issue[] @relation("IssueAssignee")
     createdIssues  Issue[] @relation("IssueCreator")

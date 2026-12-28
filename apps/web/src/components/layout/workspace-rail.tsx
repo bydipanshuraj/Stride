@@ -6,7 +6,7 @@ import { useParams } from "next/navigation";
 import { useWorkspaces } from "@/hooks/use-workspace";
 import { Avatar, AvatarImage, AvatarFallback } from "../ui/avatar";
 import { CreateWorkspaceDialog } from "@/components/workspace/create-workspace-dialog";
-import { RiAddLine, RiMailLine } from "react-icons/ri";
+import { TbPlus, TbMail } from "react-icons/tb";
 import { cn } from "@/lib/utils";
 
 interface WorkspaceRailProps {
@@ -93,7 +93,7 @@ export function WorkspaceRail({
 						onClick={() => setCreateWorkspaceOpen(true)}
 						className="flex size-10 items-center justify-center rounded-xl border border-sidebar-border text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
 					>
-						<RiAddLine className="size-5" />
+						<TbPlus className="size-5" />
 					</button>
 
 					<div className="my-1 h-px w-8 bg-sidebar-border" />
@@ -117,7 +117,7 @@ export function WorkspaceRail({
 									: "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground",
 							)}
 						>
-							<RiMailLine className="size-5" />
+							<TbMail className="size-5" />
 						</Link>
 					</div>
 				</nav>

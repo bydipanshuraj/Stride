@@ -3,7 +3,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
-import { RiCheckLine, RiArrowRightSLine } from "react-icons/ri";
+import { TbCheck, TbChevronRight } from "react-icons/tb";
 
 function DropdownMenu({
 	...props
@@ -116,7 +116,7 @@ function DropdownMenuCheckboxItem({
 				className="pointer-events-none absolute right-2 flex items-center justify-center text-primary"
 			>
 				<DropdownMenuPrimitive.ItemIndicator>
-					<RiCheckLine />
+					<TbCheck />
 				</DropdownMenuPrimitive.ItemIndicator>
 			</span>
 		</DropdownMenuPrimitive.CheckboxItem>
@@ -159,7 +159,7 @@ function DropdownMenuRadioItem({
 				className="pointer-events-none absolute right-2 flex items-center justify-center text-primary"
 			>
 				<DropdownMenuPrimitive.ItemIndicator>
-					<RiCheckLine />
+					<TbCheck />
 				</DropdownMenuPrimitive.ItemIndicator>
 			</span>
 		</DropdownMenuPrimitive.RadioItem>
@@ -242,7 +242,7 @@ function DropdownMenuSubTrigger({
 			{...props}
 		>
 			{children}
-			<RiArrowRightSLine className="ml-auto" />
+			<TbChevronRight className="ml-auto" />
 		</DropdownMenuPrimitive.SubTrigger>
 	);
 }

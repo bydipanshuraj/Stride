@@ -222,6 +222,7 @@ export async function getTeamMembers(
 		},
 		select: {
 			role: true,
+			createdAt: true,
 			user: {
 				select: {
 					id: true,
@@ -590,86 +591,87 @@ export async function addTeamMembers(
 }
 
 export async function createTeamInvitation(
-  workspaceId: string,
-  teamId: string,
-  emails: string[],
-  invitedById: string,
+	workspaceId: string,
+	teamId: string,
+	emails: string[],
+	invitedById: string,
 ) {
-  const normalizedEmails = [
-    ...new Set(emails.map((email) => email.trim().toLowerCase())),
-  ];
+	const normalizedEmails = [
+		...new Set(emails.map((email) => email.trim().toLowerCase())),
+	];
 
-  if (normalizedEmails.length === 0) {
-    throw new Error("At least one email is required");
-  }
+	if (normalizedEmails.length === 0) {
+		throw new Error("At least one email is required");
+	}
 
-  return prisma.$transaction(
-    async (tx) => {
-      const membership = await tx.workspaceMember.findUnique({
-        where: {
-          userId_workspaceId: { userId: invitedById, workspaceId },
-        },
-        select: { role: true },
-      });
+	return prisma.$transaction(
+		async (tx) => {
+			const membership = await tx.workspaceMember.findUnique({
+				where: {
+					userId_workspaceId: { userId: invitedById, workspaceId },
+				},
+				select: { role: true },
+			});
 
-      if (membership?.role !== "OWNER" && membership?.role !== "ADMIN") {
-        throw new Error(
-          "You do not have permission to invite team members",
-        );
-      }
+			if (membership?.role !== "OWNER" && membership?.role !== "ADMIN") {
+				throw new Error(
+					"You do not have permission to invite team members",
+				);
+			}
 
-      const team = await tx.team.findUnique({
-        where: { id: teamId, project: { workspaceId } },
-        select: { projectId: true },
-      });
+			const team = await tx.team.findUnique({
+				where: { id: teamId, project: { workspaceId } },
+				select: { projectId: true },
+			});
 
-      if (!team) {
-        throw new Error("Team not found in this workspace");
-      }
+			if (!team) {
+				throw new Error("Team not found in this workspace");
+			}
 
-      const target = {
-        workspaceId,
-        projectId: team.projectId,
-        teamId,
-        scope: "TEAM" as const,
-        status: "PENDING" as const,
-      };
+			const target = {
+				workspaceId,
+				projectId: team.projectId,
+				teamId,
+				scope: "TEAM" as const,
+				status: "PENDING" as const,
+			};
 
-      const pendingInvites = await tx.workspaceInvitation.findMany({
-        where: {
-          ...target,
-          email: { in: normalizedEmails },
-        },
-        select: { email: true },
-      });
+			const pendingInvites = await tx.workspaceInvitation.findMany({
+				where: {
+					...target,
+					email: { in: normalizedEmails },
+				},
+				select: { email: true },
+			});
 
-      const pendingEmails = new Set(
-        pendingInvites.map((invitation) => invitation.email),
-      );
+			const pendingEmails = new Set(
+				pendingInvites.map((invitation) => invitation.email),
+			);
 
-      const newEmails = normalizedEmails.filter(
-        (email) => !pendingEmails.has(email),
-      );
+			const newEmails = normalizedEmails.filter(
+				(email) => !pendingEmails.has(email),
+			);
 
-      if (newEmails.length === 0) {
-        throw new Error("Invitation already pending");
-      }
+			if (newEmails.length === 0) {
+				throw new Error("Invitation already pending");
+			}
 
-      const invitations = await tx.workspaceInvitation.createManyAndReturn({
-        data: newEmails.map((email) => ({
-          ...target,
-          email,
-          invitedById,
-        })),
-      });
+			const invitations =
+				await tx.workspaceInvitation.createManyAndReturn({
+					data: newEmails.map((email) => ({
+						...target,
+						email,
+						invitedById,
+					})),
+				});
 
-      return {
-        invitations,
-        skippedEmails: [...pendingEmails],
-      };
-    },
-    { isolationLevel: "Serializable" },
-  );
+			return {
+				invitations,
+				skippedEmails: [...pendingEmails],
+			};
+		},
+		{ isolationLevel: "Serializable" },
+	);
 }
 
 export async function removeTeamMembers(

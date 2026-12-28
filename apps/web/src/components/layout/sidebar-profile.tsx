@@ -2,7 +2,7 @@
 import { useUser } from "@/hooks/use-user";
 import { Button } from "../ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
-import { RiExpandUpDownLine } from "react-icons/ri";
+import { TbSelector } from "react-icons/tb";
 
 export function SidebarProfile() {
 	const { data: user, isLoading } = useUser();
@@ -43,7 +43,7 @@ export function SidebarProfile() {
 					</span>
 				</div>
 
-				<RiExpandUpDownLine className="size-4 shrink-0 text-muted-foreground" />
+				<TbSelector className="size-4 shrink-0 text-muted-foreground" />
 			</Button>
 		</div>
 	);

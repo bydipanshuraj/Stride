@@ -1,5 +1,5 @@
 import { Router } from "express";
-import authMiddleware from "../middleware/aut.middleware";
+import authMiddleware from "../middleware/auth.middleware";
 import {
 	listWorkspaceProjects,
 	getProject,

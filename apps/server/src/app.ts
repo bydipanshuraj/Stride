@@ -9,6 +9,8 @@ import workspacerouter from "./routes/workspace.routes";
 import projectRouter from "./routes/project.routes";
 import issueRouter from "./routes/issue.routes";
 import teamRouter from "./routes/team.routes";
+import { RedisStore } from "connect-redis";
+import { redisClient } from "./config/redis";
 
 const app = express();
 
@@ -28,6 +30,10 @@ app.use(express.json());
 
 app.use(
 	session({
+		store: new RedisStore({
+			client: redisClient,
+			prefix:"stride-session:"
+		}),
 		name: "stride.sid",
 		secret: process.env.SESSION_SECRET || "local-development-only-secret",
 		resave: false,

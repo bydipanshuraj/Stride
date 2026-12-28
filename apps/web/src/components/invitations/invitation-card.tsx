@@ -4,6 +4,10 @@ import { statusConfig } from "@/constants/project-config";
 import { EntityIcon } from "@/components/appearance/entity-icon";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import {
+	useAcceptInvitation,
+	useRejectInvitation,
+} from "@/hooks/use-invitations";
 import type { Invitation } from "@/types/invitation";
 import {
 	RiBuilding2Line,
@@ -26,6 +30,11 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
 });
 
 export function InvitationCard({ invitation }: { invitation: Invitation }) {
+	const accept = useAcceptInvitation();
+	const reject = useRejectInvitation();
+	const isPending = accept.isPending || reject.isPending;
+	const error = accept.error ?? reject.error;
+
 	const {
 		workspace,
 		project,
@@ -66,7 +75,7 @@ export function InvitationCard({ invitation }: { invitation: Invitation }) {
 
 	return (
 		<li
-			className={`flex min-h-10 w-full items-center gap-x-2 gap-y-1 rounded-lg px-2 py-1.5 hover:bg-accent sm:pr-4 ${scope === "PROJECT" ? "" : "flex-wrap"}`}
+			className={`flex min-h-10 w-full items-center gap-x-2 gap-y-1 rounded-lg px-2 py-1.5 hover:bg-accent sm:pr-4 ${scope !== "PROJECT" || error ? "flex-wrap" : ""}`}
 		>
 			{scope !== "PROJECT" && (
 				<span
@@ -160,11 +169,28 @@ export function InvitationCard({ invitation }: { invitation: Invitation }) {
 				</time>
 				{status === "PENDING" ? (
 					<>
-						<Button type="button" variant="outline" size="xs">
-							Decline
+						<Button
+							type="button"
+							variant="outline"
+							size="xs"
+							disabled={isPending}
+							onClick={() => {
+								accept.reset();
+								reject.mutate(invitation.id);
+							}}
+						>
+							{reject.isPending ? "Declining…" : "Decline"}
 						</Button>
-						<Button type="button" size="xs">
-							{action}
+						<Button
+							type="button"
+							size="xs"
+							disabled={isPending}
+							onClick={() => {
+								reject.reset();
+								accept.mutate(invitation.id);
+							}}
+						>
+							{accept.isPending ? "Accepting…" : action}
 						</Button>
 					</>
 				) : (
@@ -173,6 +199,11 @@ export function InvitationCard({ invitation }: { invitation: Invitation }) {
 					</span>
 				)}
 			</div>
+			{status === "PENDING" && error && (
+				<p role="alert" className="basis-full text-xs text-destructive">
+					{error.message}
+				</p>
+			)}
 		</li>
 	);
 }

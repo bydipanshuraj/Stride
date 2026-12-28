@@ -1,5 +1,5 @@
 import { Router } from "express";
-import authMiddleware from "../middleware/aut.middleware";
+import authMiddleware from "../middleware/auth.middleware";
 import { uploadWorkspacelogo } from "../middleware/upload.middleware";
 import requireWorkspaceManager from "../middleware/workspacepermission.middleware";
 import {

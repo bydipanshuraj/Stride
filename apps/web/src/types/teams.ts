@@ -24,5 +24,6 @@ export interface TeamMember {
 		name: string;
 		email: string | null;
 		imageUrl: string | null;
+		createdAt: string;
 	};
 }

@@ -6,7 +6,7 @@ import { useUserTeams } from "@/hooks/use-teams";
 import { SidebarItem } from "./sidebar-item";
 import { cn } from "@/lib/utils";
 
-import { RiArrowRightSLine, RiCircleLine, RiStackLine } from "react-icons/ri";
+import { TbChevronRight, TbCircleDot, TbStack2, TbUsers } from "react-icons/tb";
 import { Team } from "@/types/teams";
 
 const TEAM_COLORS = [
@@ -16,6 +16,8 @@ const TEAM_COLORS = [
 	"bg-chart-4/15 text-chart-4",
 	"bg-chart-5/15 text-chart-5",
 ];
+
+
 
 function teamColor(id: string) {
 	let hash = 0;
@@ -78,6 +80,9 @@ export function SidebarTeams() {
 }
 
 function SidebarTeamItem({ team }: { team: Team }) {
+
+	const teamPath = `/projects/${encodeURIComponent(team.projectId)}/teams/${encodeURIComponent(team.id)}`;
+
 	return (
 		<details className="sidebar-collapse group/team">
 			<summary className="flex h-8 cursor-pointer list-none select-none items-center gap-4 rounded-md px-2 text-[15px] text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent/60 hover:text-sidebar-foreground [&::-webkit-details-marker]:hidden">
@@ -91,21 +96,27 @@ function SidebarTeamItem({ team }: { team: Team }) {
 				</span>
 
 				<span className="truncate">{team.name}</span>
-				<RiArrowRightSLine className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-open/team:rotate-90 motion-reduce:transition-none" />
+				<TbChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-open/team:rotate-90 motion-reduce:transition-none" />
 			</summary>
 
 			<div className="ml-4 mt-0.5 flex flex-col gap-0.5  pl-3">
 				<SidebarItem
-					icon={<RiCircleLine />}
+					icon={<TbCircleDot />}
 					label="Issues"
-					href={`/teams/${team.id}/issues`}
+					href={`${teamPath}/issues`}
 				/>
 
 				<SidebarItem
-					icon={<RiStackLine />}
+					icon={<TbStack2 />}
 					label="Projects"
-					href={`/teams/${team.id}/projects`}
+					href={`${teamPath}/projects`}
 				/>
+				<SidebarItem
+					icon={<TbUsers/>}
+					label="Members"
+					href={`${teamPath}/members`}
+				/>
+
 			</div>
 		</details>
 	);
