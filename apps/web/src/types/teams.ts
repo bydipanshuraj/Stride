@@ -19,11 +19,11 @@ export interface TeamWithMembership extends Team {
 
 export interface TeamMember {
 	role: TeamRole;
+	createdAt: string;
 	user: {
 		id: string;
 		name: string;
 		email: string | null;
 		imageUrl: string | null;
-		createdAt: string;
 	};
 }

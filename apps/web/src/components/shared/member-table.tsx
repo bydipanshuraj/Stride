@@ -8,6 +8,7 @@ import {
 	TableRow,
 } from "../ui/table";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+import { formatDate } from "date-fns";
 
 type MemberTableProps = {
 	members: TeamMember[];
@@ -31,7 +32,7 @@ export function MemberTable({ members }: MemberTableProps) {
 				</TableRow>
 			</TableHeader>
 			<TableBody>
-				{members.map(({ user, role }) => (
+				{members.map(({ user, role, createdAt }) => (
 					<TableRow key={user.id}>
 						<TableCell>
 							<div className="flex items-center gap-3">
@@ -63,7 +64,9 @@ export function MemberTable({ members }: MemberTableProps) {
 							{role === "ADMIN" ? "Admin" : "Member"}
 						</TableCell>
 						<TableCell className="text-muted-foreground">
-							—
+							<span>
+								{formatDate(new Date(createdAt), "dd MMM yyyy")}
+							</span>
 						</TableCell>
 						<TableCell className="text-muted-foreground">
 							—

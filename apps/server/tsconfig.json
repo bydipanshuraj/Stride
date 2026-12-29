@@ -28,5 +28,5 @@
 		"noPropertyAccessFromIndexSignature": false
 	},
 
-	"include": ["src/**/*.ts", "src/**/*.tsx"]
+	"include": ["index.ts", "src/**/*.ts", "src/**/*.tsx"]
 }

@@ -14,7 +14,7 @@ import { redisClient } from "./config/redis";
 
 const app = express();
 
-const frontendUrl = process.env.FRONTEND_URL || "http://localhost:3000";
+export const frontendUrl = process.env.FRONTEND_URL || "http://localhost:3000";
 const isProduction = process.env.NODE_ENV === "production";
 if (isProduction) {
 	app.set("trust proxy", 1); // Required for secure cookies behind a proxy
@@ -28,24 +28,24 @@ app.use(
 );
 app.use(express.json());
 
-app.use(
-	session({
-		store: new RedisStore({
-			client: redisClient,
-			prefix:"stride-session:"
-		}),
-		name: "stride.sid",
-		secret: process.env.SESSION_SECRET || "local-development-only-secret",
-		resave: false,
-		saveUninitialized: false,
-		cookie: {
-			httpOnly: true,
-			secure: isProduction,
-			sameSite: "lax",
-			maxAge: 7 * 24 * 60 * 60 * 1000,
-		},
+export const sessionMiddleware = session({
+	store: new RedisStore({
+		client: redisClient,
+		prefix: "stride:session:",
 	}),
-);
+	name: "stride.sid",
+	secret: process.env.SESSION_SECRET || "local-development-only-secret",
+	resave: false,
+	saveUninitialized: false,
+	cookie: {
+		httpOnly: true,
+		secure: isProduction,
+		sameSite: "lax",
+		maxAge: 7 * 24 * 60 * 60 * 1000,
+	},
+});
+
+app.use(sessionMiddleware);
 
 app.use(passport.initialize());
 app.use(passport.session());

@@ -19,6 +19,7 @@
 		"@types/passport-github2": "1.2.9",
 		"@types/passport-google-oauth20": "2.0.17",
 		"@types/passport-oauth2": "1.8.0",
+		"@types/ws": "8.18.2",
 		"tsx": "4.23.15",
 		"typescript": "^5.9.0"
 	},
@@ -39,6 +40,7 @@
 		"passport-github2": "0.1.12",
 		"passport-google-oauth20": "2.0.0",
 		"redis": "6.4.0",
+		"ws": "8.23.4",
 		"zod": "4.6.7"
 	}
 }
