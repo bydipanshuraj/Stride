@@ -46,6 +46,7 @@ export function useTeamMembers(workspaceId: string, teamId: string) {
 		queryKey: ["teams", workspaceId, teamId, "members"],
 		queryFn: () => getTeamMembers(workspaceId, teamId),
 		enabled: !!workspaceId && !!teamId,
+		refetchInterval: 15_000,
 	});
 }
 

@@ -22,6 +22,7 @@ export interface TeamMember {
 	createdAt: string;
 	user: {
 		id: string;
+		lastSeenAt: string | null;
 		name: string;
 		email: string | null;
 		imageUrl: string | null;

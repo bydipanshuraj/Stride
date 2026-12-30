@@ -1,3 +1,4 @@
+import formatRelativeTime from "@/lib/format-date";
 import type { TeamMember } from "@/types/teams";
 import {
 	Table,
@@ -69,7 +70,9 @@ export function MemberTable({ members }: MemberTableProps) {
 							</span>
 						</TableCell>
 						<TableCell className="text-muted-foreground">
-							—
+							{user.lastSeenAt
+								? formatRelativeTime(user.lastSeenAt)
+								: "—"}
 						</TableCell>
 					</TableRow>
 				))}

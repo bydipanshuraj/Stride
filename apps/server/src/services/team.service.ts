@@ -226,6 +226,7 @@ export async function getTeamMembers(
 			user: {
 				select: {
 					id: true,
+					lastSeenAt: true,
 					name: true,
 					email: true,
 					imageUrl: true,
