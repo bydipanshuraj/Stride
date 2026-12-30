@@ -1,3 +1,4 @@
+import { BASE_URL } from "@/lib/api";
 import type { CreateProjectInput, Project } from "@/types/project";
 import {
 	CreateProjectUpdateInput,
@@ -6,7 +7,7 @@ import {
 
 export async function getProjectById(projectId: string): Promise<Project> {
 	const response = await fetch(
-		`${process.env.NEXT_PUBLIC_API_URL}/projects/${encodeURIComponent(projectId)}`,
+		`${BASE_URL}/projects/${encodeURIComponent(projectId)}`,
 		{
 			method: "GET",
 			credentials: "include",
@@ -24,7 +25,7 @@ export async function getProjectById(projectId: string): Promise<Project> {
 
 export async function getAvailableProjectMembers(projectId: string) {
 	const response = await fetch(
-		`${process.env.NEXT_PUBLIC_API_URL}/projects/${encodeURIComponent(projectId)}/available-members`,
+		`${BASE_URL}/projects/${encodeURIComponent(projectId)}/available-members`,
 		{
 			method: "GET",
 			credentials: "include",
@@ -45,7 +46,7 @@ export async function addProjectMembers(
 	memberIds: string[],
 ) {
 	const response = await fetch(
-		`${process.env.NEXT_PUBLIC_API_URL}/projects/${encodeURIComponent(projectId)}/members`,
+		`${BASE_URL}/projects/${encodeURIComponent(projectId)}/members`,
 		{
 			method: "POST",
 			headers: {
@@ -70,7 +71,7 @@ export async function createProjectUpdate(
 	data: CreateProjectUpdateInput,
 ): Promise<ProjectUpdate> {
 	const response = await fetch(
-		`${process.env.NEXT_PUBLIC_API_URL}/projects/${encodeURIComponent(projectId)}/postupdate`,
+		`${BASE_URL}/projects/${encodeURIComponent(projectId)}/postupdate`,
 		{
 			method: "POST",
 			headers: {
@@ -94,7 +95,7 @@ export async function getProjectUpdates(
 	projectId: string,
 ): Promise<ProjectUpdate[]> {
 	const response = await fetch(
-		`${process.env.NEXT_PUBLIC_API_URL}/projects/${encodeURIComponent(projectId)}/updates`,
+		`${BASE_URL}/projects/${encodeURIComponent(projectId)}/updates`,
 		{
 			method: "GET",
 			credentials: "include",
@@ -114,7 +115,7 @@ export async function getLatestProjectUpdate(
 	projectId: string,
 ): Promise<ProjectUpdate | null> {
 	const response = await fetch(
-		`${process.env.NEXT_PUBLIC_API_URL}/projects/${encodeURIComponent(projectId)}/updates/latest`,
+		`${BASE_URL}/projects/${encodeURIComponent(projectId)}/updates/latest`,
 		{
 			method: "GET",
 			credentials: "include",
@@ -134,7 +135,7 @@ export async function getLatestProjectUpdate(
 
 export async function getWorkspaceProjects(slug: string): Promise<Project[]> {
 	const response = await fetch(
-		`${process.env.NEXT_PUBLIC_API_URL}/projects/workspace/${encodeURIComponent(slug)}/projects`,
+		`${BASE_URL}/projects/workspace/${encodeURIComponent(slug)}/projects`,
 		{
 			method: "GET",
 			credentials: "include",
@@ -155,7 +156,7 @@ export async function createProject(
 	input: CreateProjectInput,
 ) {
 	const response = await fetch(
-		`${process.env.NEXT_PUBLIC_API_URL}/projects/${encodeURIComponent(workspaceId)}/createproject`,
+		`${BASE_URL}/projects/${encodeURIComponent(workspaceId)}/createproject`,
 		{
 			method: "POST",
 			credentials: "include",
@@ -172,7 +173,7 @@ export async function createProject(
 
 export async function inviteProjectMember(projectId: string, emails: string[]) {
 	const response = await fetch(
-		`${process.env.NEXT_PUBLIC_API_URL}/projects/${encodeURIComponent(projectId)}/invitations`,
+		`${BASE_URL}/projects/${encodeURIComponent(projectId)}/invitations`,
 		{
 			method: "POST",
 			credentials: "include",

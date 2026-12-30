@@ -59,8 +59,7 @@ app.get("/health", (_req, res) => {
 
 app.use("/workspaces", workspacerouter);
 app.use("/workspaces", teamRouter);
-app.use("/projects", projectRouter);
-app.use("/projects", issueRouter);
+app.use("/projects", projectRouter, issueRouter);
 app.use("/auth", authRouter);
 
 app.get("/health/db", async (_req, res) => {

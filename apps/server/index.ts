@@ -18,6 +18,7 @@ const server = app.listen(PORT, () => {
 });
 
 const connectedUsers = new Map<string, Set<WebSocket>>();
+const aliveConnections = new WeakMap<WebSocket, boolean>();
 
 const wss = new WebSocketServer({ noServer: true });
 
@@ -54,6 +55,30 @@ server.on("upgrade", (req, socket, head) => {
 
 		wss.handleUpgrade(req, socket, head, (ws) => {
 			ws.on("error", console.error);
+
+			ws.on("message", (data, isBinary) => {
+				if (isBinary) return;
+
+				let message: unknown;
+				try {
+					message = JSON.parse(data.toString());
+				} catch {
+					return;
+				}
+
+				if (
+					typeof message === "object" &&
+					message !== null &&
+					"type" in message &&
+					message.type === "activity"
+				) {
+					console.log("Activity received", user.id);
+				}
+			});
+
+			aliveConnections.set(ws, true);
+			ws.on("pong", () => aliveConnections.set(ws, true));
+
 			const connections =
 				connectedUsers.get(user.id) ?? new Set<WebSocket>();
 			connections.add(ws);
@@ -70,3 +95,16 @@ server.on("upgrade", (req, socket, head) => {
 		});
 	});
 });
+const heartbeatInterval = setInterval(() => {
+	for (const ws of wss.clients) {
+		if (aliveConnections.get(ws) === false) {
+			ws.terminate();
+			continue;
+		}
+
+		aliveConnections.set(ws, false);
+		ws.ping();
+	}
+}, 15_000);
+
+wss.on("close", () => clearInterval(heartbeatInterval));

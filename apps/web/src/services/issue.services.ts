@@ -1,8 +1,9 @@
+import { BASE_URL } from "@/lib/api";
 import type { Issue } from "@/types/issue";
 
 export async function getProjectIssue(projectId: string): Promise<Issue[]> {
 	const response = await fetch(
-		`${process.env.NEXT_PUBLIC_API_URL}/projects/${encodeURIComponent(projectId)}/getIssue`,
+		`${BASE_URL}/projects/${encodeURIComponent(projectId)}/getIssue`,
 		{
 			method: "GET",
 			credentials: "include",
@@ -24,7 +25,7 @@ export async function updateIssueStatus(
 	status: Issue["status"],
 ): Promise<Issue> {
 	const response = await fetch(
-		`${process.env.NEXT_PUBLIC_API_URL}/projects/${encodeURIComponent(projectId)}/issues/${encodeURIComponent(issueId)}`,
+		`${BASE_URL}/projects/${encodeURIComponent(projectId)}/issues/${encodeURIComponent(issueId)}`,
 		{
 			method: "PATCH",
 			credentials: "include",
@@ -64,7 +65,7 @@ export async function createIssue(
 	input: CreateIssueInput,
 ): Promise<Issue> {
 	const response = await fetch(
-		`${process.env.NEXT_PUBLIC_API_URL}/projects/${encodeURIComponent(projectId)}/issue`,
+		`${BASE_URL}/projects/${encodeURIComponent(projectId)}/issue`,
 		{
 			method: "POST",
 			credentials: "include",
@@ -90,7 +91,7 @@ export async function inviteIssueAssignee(
 	email: string,
 ) {
 	const response = await fetch(
-		`${process.env.NEXT_PUBLIC_API_URL}/projects/${encodeURIComponent(projectId)}/issues/${encodeURIComponent(issueId)}/invitations`,
+		`${BASE_URL}/projects/${encodeURIComponent(projectId)}/issues/${encodeURIComponent(issueId)}/invitations`,
 		{
 			method: "POST",
 			credentials: "include",
@@ -113,7 +114,7 @@ export async function updateIssueAssignee(
 	assigneeId: string,
 ) {
 	const response = await fetch(
-		`${process.env.NEXT_PUBLIC_API_URL}/projects/${encodeURIComponent(projectId)}/issues/${encodeURIComponent(issueId)}`,
+		`${BASE_URL}/projects/${encodeURIComponent(projectId)}/issues/${encodeURIComponent(issueId)}`,
 		{
 			method: "PATCH",
 			credentials: "include",

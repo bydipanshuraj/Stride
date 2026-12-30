@@ -1,6 +1,5 @@
+import { BASE_URL } from "@/lib/api";
 import { Team, TeamMember, TeamRole, TeamWithMembership } from "@/types/teams";
-
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export interface CreateTeamInput {
 	projectId: string;
@@ -306,7 +305,7 @@ export async function inviteTeamMember(
 	emails: string[],
 ) {
 	const response = await fetch(
-		`${process.env.NEXT_PUBLIC_API_URL}/workspaces/${encodeURIComponent(workspaceId)}/teams/${encodeURIComponent(teamId)}/invitations`,
+		`${BASE_URL}/workspaces/${encodeURIComponent(workspaceId)}/teams/${encodeURIComponent(teamId)}/invitations`,
 		{
 			method: "POST",
 			credentials: "include",

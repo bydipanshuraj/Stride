@@ -1,5 +1,6 @@
 "use client";
 
+import { BASE_URL } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -9,8 +10,6 @@ import {
 	DialogDescription,
 } from "@/components/ui/dialog";
 import Image from "next/image";
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
-
 export default function Signup() {
 	return (
 		<Dialog open>

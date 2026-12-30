@@ -1,8 +1,9 @@
+import { BASE_URL } from "@/lib/api";
 import type { Invitation } from "@/types/invitation";
 
 export async function getMyinvitations(): Promise<Invitation[]> {
 	const response = await fetch(
-		`${process.env.NEXT_PUBLIC_API_URL}/workspaces/invitation/mine`,
+		`${BASE_URL}/workspaces/invitation/mine`,
 		{
 			method: "GET",
 			credentials: "include",
@@ -20,7 +21,7 @@ export async function getMyinvitations(): Promise<Invitation[]> {
 
 export async function acceptInvitation(invitationId: string) {
 	const response = await fetch(
-		`${process.env.NEXT_PUBLIC_API_URL}/workspaces/accept`,
+		`${BASE_URL}/workspaces/accept`,
 		{
 			method: "POST",
 			credentials: "include",
@@ -40,7 +41,7 @@ export async function acceptInvitation(invitationId: string) {
 
 export async function rejectInvitation(invitationId: string) {
 	const response = await fetch(
-		`${process.env.NEXT_PUBLIC_API_URL}/workspaces/reject`,
+		`${BASE_URL}/workspaces/reject`,
 		{
 			method: "POST",
 			credentials: "include",

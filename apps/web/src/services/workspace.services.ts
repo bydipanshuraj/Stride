@@ -1,7 +1,6 @@
+import { BASE_URL } from "@/lib/api";
 import type { User } from "@/types/user";
 import type { CreateWorkspaceInput, Workspace } from "@/types/workspace";
-
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export async function getWorkspaceBySlug(slug: string): Promise<Workspace> {
 	const response = await fetch(

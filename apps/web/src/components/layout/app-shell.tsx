@@ -10,6 +10,7 @@ import {
 import { Sidebar } from "./sidebar";
 import { WorkspaceRail } from "./workspace-rail";
 import { usePathname } from "next/navigation";
+import { usePresence } from "@/hooks/use-presence";
 
 interface AppShellProps {
 	children: ReactNode;
@@ -31,6 +32,7 @@ export function useAppSidebar() {
 }
 
 export function AppShell({ children }: AppShellProps) {
+	usePresence();
 	const [sidebarOpen, setSidebarOpen] = useState(true);
 
 	const isInvitationsPage = usePathname() === "/invitations";
@@ -50,9 +52,7 @@ export function AppShell({ children }: AppShellProps) {
 						/>
 					}
 				>
-					<WorkspaceRail
-						isInvitationsActive={isInvitationsPage}
-					/>
+					<WorkspaceRail isInvitationsActive={isInvitationsPage} />
 				</Suspense>
 
 				{!isInvitationsPage && (

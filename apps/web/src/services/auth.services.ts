@@ -1,7 +1,8 @@
+import { BASE_URL } from "@/lib/api";
 import type { User } from "@/types/user";
 
 export async function getCurrentUser(): Promise<User | null> {
-	const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/me`, {
+	const response = await fetch(`${BASE_URL}/auth/me`, {
 		credentials: "include",
 	});
 
@@ -20,7 +21,7 @@ export async function getCurrentUser(): Promise<User | null> {
 
 export async function logoutUser(): Promise<void> {
 	const response = await fetch(
-		`${process.env.NEXT_PUBLIC_API_URL}/auth/logout`,
+		`${BASE_URL}/auth/logout`,
 		{
 			method: "POST",
 			credentials: "include",

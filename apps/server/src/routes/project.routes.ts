@@ -28,7 +28,7 @@ router.get("/:projectId", authMiddleware, getProject);
 router.get("/:projectId/members", authMiddleware, listProjectMembers);
 
 router.get(
-	"/:projectId/avilable-members",
+	["/:projectId/available-members", "/:projectId/avilable-members"],
 	authMiddleware,
 	listAvailableProjectMembers,
 );
