@@ -1,9 +1,12 @@
 import { BASE_URL } from "@/lib/api";
 import { useUser } from "./use-user";
 import { useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 
 export function usePresence() {
 	const { data: user } = useUser();
+
+	const queryClient = useQueryClient();
 
 	const userId = user?.id;
 	useEffect(() => {
@@ -27,6 +30,40 @@ export function usePresence() {
 
 			ws.onopen = () => {
 				retryDelay = 1_000;
+			};
+
+			ws.onmessage = (event) => {
+				if (typeof event.data !== "string") return;
+
+				let message: unknown;
+
+				try {
+					message = JSON.parse(event.data);
+				} catch {
+					return;
+				}
+
+				if (
+					!message ||
+					typeof message !== "object" ||
+					!("type" in message) ||
+					message.type !== "presence_changed" ||
+					!("workspaceId" in message) ||
+					typeof message.workspaceId !== "string" ||
+					!("teamId" in message) ||
+					typeof message.teamId !== "string"
+				)
+					return;
+
+				void queryClient.invalidateQueries({
+					queryKey: [
+						"teams",
+						message.workspaceId,
+						message.teamId,
+						"members",
+					],
+					exact: true,
+				});
 			};
 
 			ws.onclose = (event) => {
@@ -65,5 +102,5 @@ export function usePresence() {
 			window.removeEventListener("pointerdown", handleActivity);
 			window.removeEventListener("keydown", handleActivity);
 		};
-	}, [userId]);
+	}, [userId, queryClient]);
 }

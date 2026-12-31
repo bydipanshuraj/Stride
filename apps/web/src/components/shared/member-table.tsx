@@ -33,7 +33,7 @@ export function MemberTable({ members }: MemberTableProps) {
 				</TableRow>
 			</TableHeader>
 			<TableBody>
-				{members.map(({ user, role, createdAt }) => (
+				{members.map(({ user, role, createdAt, presence }) => (
 					<TableRow key={user.id}>
 						<TableCell>
 							<div className="flex items-center gap-3">
@@ -70,9 +70,11 @@ export function MemberTable({ members }: MemberTableProps) {
 							</span>
 						</TableCell>
 						<TableCell className="text-muted-foreground">
-							{user.lastSeenAt
-								? formatRelativeTime(user.lastSeenAt)
-								: "—"}
+							{presence === "ACTIVE"
+								? "Online"
+								: user.lastSeenAt
+									? formatRelativeTime(user.lastSeenAt)
+									: "—"}
 						</TableCell>
 					</TableRow>
 				))}

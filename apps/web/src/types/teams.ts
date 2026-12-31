@@ -19,6 +19,7 @@ export interface TeamWithMembership extends Team {
 
 export interface TeamMember {
 	role: TeamRole;
+	presence: "ACTIVE" | "IDLE" | "OFFLINE";
 	createdAt: string;
 	user: {
 		id: string;

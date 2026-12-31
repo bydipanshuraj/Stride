@@ -1,4 +1,5 @@
 import { prisma } from "@stride/database";
+import { getPresence } from "../websocket/presence";
 
 export function defaultProjectTeam(creatorId: string) {
 	return {
@@ -235,7 +236,10 @@ export async function getTeamMembers(
 		},
 	});
 
-	return members;
+	return members.map((member) => ({
+		...member,
+		presence: getPresence(member.user.id, member.user.lastSeenAt),
+	}));
 }
 
 export async function joinTeam(
