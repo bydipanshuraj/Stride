@@ -12,7 +12,7 @@ export async function updateLastSeen(userId: string) {
 		data: { lastSeenAt: now },
 	});
 
-	return result.count > 0;
+	return result.count > 0 ? now : null;
 }
 
 export async function getPresenceRecipients(

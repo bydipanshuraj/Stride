@@ -3,6 +3,7 @@ declare global {
 	namespace Express {
 		interface User {
 			id: string;
+			lastSeenAt: Date | null;
 			name: string;
 			email: string | null;
 			imageUrl: string | null;

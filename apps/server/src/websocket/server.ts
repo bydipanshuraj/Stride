@@ -51,7 +51,7 @@ export function setupWebSocket(server: Server) {
 				aliveConnections.set(ws, true);
 				ws.on("pong", () => aliveConnections.set(ws, true));
 
-				registerPresence(ws, user.id);
+				registerPresence(ws, user.id, user.lastSeenAt);
 			});
 		});
 	});

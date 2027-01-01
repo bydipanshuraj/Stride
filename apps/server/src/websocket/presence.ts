@@ -33,8 +33,46 @@ async function notifyPresenceChanged(userId: string) {
 
 const disconnectedAt = new Map<string, number>();
 const offlineGraceMs = 30_000;
+const idleMs = 5 * 60_000;
+const lastStatus = new Map<string, ReturnType<typeof getPresence>>();
+const idleTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
-export function registerPresence(ws: WebSocket, userId: string) {
+function syncPresence(userId: string, lastSeenAt: Date | null) {
+	const status = getPresence(userId, lastSeenAt);
+	const previous = lastStatus.get(userId) ?? "OFFLINE";
+
+	clearTimeout(idleTimers.get(userId));
+	idleTimers.delete(userId);
+
+	if (status === "OFFLINE") {
+		lastStatus.delete(userId);
+	} else {
+		lastStatus.set(userId, status);
+	}
+
+	if (status === "ACTIVE" && lastSeenAt) {
+		const remaining = lastSeenAt.getTime() + idleMs - Date.now();
+		idleTimers.set(
+			userId,
+			setTimeout(
+				() => {
+					syncPresence(userId, lastSeenAt);
+				},
+				Math.max(1, remaining),
+			),
+		);
+	}
+
+	if (previous !== status) {
+		void notifyPresenceChanged(userId);
+	}
+}
+
+export function registerPresence(
+	ws: WebSocket,
+	userId: string,
+	lastSeenAt: Date | null,
+) {
 	disconnectedAt.delete(userId);
 	const connections = connectedUsers.get(userId) ?? new Set<WebSocket>();
 	connections.add(ws);
@@ -51,7 +89,7 @@ export function registerPresence(ws: WebSocket, userId: string) {
 			setTimeout(() => {
 				if (disconnectedAt.get(userId) === closedAt) {
 					disconnectedAt.delete(userId);
-					void notifyPresenceChanged(userId);
+					syncPresence(userId, null);
 				}
 			}, offlineGraceMs);
 		}
@@ -74,10 +112,10 @@ export function registerPresence(ws: WebSocket, userId: string) {
 			message.type === "activity"
 		) {
 			try {
-				const updated = await updateLastSeen(userId);
+				const savedAt = await updateLastSeen(userId);
 
-				if (updated) {
-					void notifyPresenceChanged(userId);
+				if (savedAt) {
+					syncPresence(userId, savedAt);
 				}
 			} catch (error) {
 				console.log("failed to update last seen", error);
@@ -87,7 +125,7 @@ export function registerPresence(ws: WebSocket, userId: string) {
 
 	ws.send(JSON.stringify({ type: "connected", userId }));
 	if (connections.size === 1) {
-		void notifyPresenceChanged(userId);
+		syncPresence(userId, lastSeenAt);
 	}
 }
 
@@ -102,5 +140,5 @@ export function getPresence(userId: string, lastSeenAt: Date | null) {
 	if (!connected) return "OFFLINE";
 	if (!lastSeenAt) return "IDLE";
 
-	return now - lastSeenAt.getTime() < 5 * 60_000 ? "ACTIVE" : "IDLE";
+	return now - lastSeenAt.getTime() < idleMs ? "ACTIVE" : "IDLE";
 }
